@@ -1,0 +1,51 @@
+using Microsoft.AspNetCore.Mvc;
+using PerfumeShop.Services;
+
+namespace PerfumeShop.Controllers;
+
+public class CartController : Controller
+{
+    private readonly CartService _cart;
+
+    public CartController(CartService cart)
+    {
+        _cart = cart;
+    }
+
+    // GET /Cart
+    public async Task<IActionResult> Index() => View(await _cart.GetLinesAsync());
+
+    // POST /Cart/Add
+    // Sent two ways: by site.js with fetch() (it asks for JSON and plays the flying-bottle animation),
+    // or as a normal form post when JavaScript is off (then we redirect back with a message).
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Add(int productId, int quantity = 1, string? returnUrl = null)
+    {
+        var error = await _cart.AddAsync(productId, quantity);
+        if (WantsJson)
+        {
+            if (error != null) return BadRequest(new { ok = false, message = error });   // HTTP 400 + JSON
+            return Json(new { ok = true, count = await _cart.CountAsync() });             // HTTP 200 + JSON
+        }
+        if (error != null) TempData["Error"] = error; else TempData["Message"] = "Added to your cart.";
+        return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(int productId, int quantity)
+    {
+        var error = await _cart.SetQuantityAsync(productId, quantity);
+        if (error != null) TempData["Error"] = error;
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Remove(int productId)
+    {
+        await _cart.RemoveAsync(productId);
+        TempData["Message"] = "Removed from your cart.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool WantsJson => Request.Headers.Accept.ToString().Contains("application/json");
+}

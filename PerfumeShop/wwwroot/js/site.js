@@ -277,24 +277,57 @@ if (heroCanvas) {
     }
 }
 // =====================================================================
-// Add to Cart: a small copy of the chosen perfume's bottle jumps out of the card and flies in an arc
-// into the cart icon, shrinking as it goes; the cart bounces when it lands.
-// shortcut: the cart is not built yet, so the button only plays the animation; when the cart exists,
-// keep this and also send the product to the server.
+// Add to Cart. The form is sent with fetch() as a POST, asking for a JSON answer:
+//   200 {"ok":true,"count":3}            -> a small copy of the bottle flies into the cart icon, the badge updates
+//   400 {"ok":false,"message":"..."}     -> the server's reason is shown (out of stock, too many, admin...)
+// Without JavaScript the same form simply posts and the server redirects back with a message.
 // =====================================================================
-document.addEventListener("click", e => {
-    const btn = e.target.closest(".js-add-to-cart");
-    if (!btn) return;
-    const holder = btn.closest(".perfume-card, .detail");
-    const bottle = holder && holder.querySelector(".bottle-img, .bottle-svg, svg");
+document.addEventListener("submit", async e => {
+    const form = e.target.closest(".js-add-form");
+    if (!form) return;
+    e.preventDefault();
+    const btn = form.querySelector("button");
+    btn.disabled = true;                              // no double-click double-adds
+    try {
+        const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } });
+        const data = await res.json();
+        if (!res.ok) { toast(data.message || "Could not add this perfume.", true); return; }
+        flyToCart(form, () => setCartCount(data.count));
+    } catch {
+        toast("Could not reach the shop. Please try again.", true);
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+function setCartCount(n) {
+    const badge = document.querySelector("#cart-icon .cart-count");
+    if (!badge) return;
+    badge.textContent = n;
+    badge.classList.toggle("empty", n === 0);
+}
+
+function toast(text, isError) {
+    const t = document.getElementById("toast");
+    if (!t) { alert(text); return; }
+    t.textContent = text;
+    t.className = "toast-msg show" + (isError ? " error" : "");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.className = "toast-msg", 3500);
+}
+
+// A small copy of the chosen bottle jumps out and flies in an arc into the cart icon, shrinking as it goes.
+function flyToCart(from, done) {
+    const holder = from.closest(".perfume-card, .detail");
+    const bottle = holder && holder.querySelector(".bottle-img, svg");
     const cart = document.getElementById("cart-icon");
-    if (!bottle || !cart) return;
-    const bumpCart = () => { cart.classList.remove("bump"); void cart.offsetWidth; cart.classList.add("bump"); };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { bumpCart(); return; }
+    const bumpCart = () => { if (cart) { cart.classList.remove("bump"); void cart.offsetWidth; cart.classList.add("bump"); } done(); };
+    if (!bottle || !cart || matchMedia("(prefers-reduced-motion: reduce)").matches) { bumpCart(); return; }
 
     const b = bottle.getBoundingClientRect(), c = cart.getBoundingClientRect();
     const mini = bottle.cloneNode(true);
     mini.classList.add("fly-bottle");
+    mini.classList.remove("vt-bottle");
     Object.assign(mini.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" });
     document.body.appendChild(mini);
 
@@ -308,6 +341,11 @@ document.addEventListener("click", e => {
         frames.push({ transform: `translate(${dx * k}px, ${dy * k + lift * (1 - k)}px) scale(${s}) rotate(${-20 * Math.sin(Math.PI * k)}deg)`, opacity: i === 20 ? 0.4 : 1 });
     }
     mini.animate(frames, { duration: 850, easing: "cubic-bezier(.45,.05,.4,1)" }).onfinish = () => { mini.remove(); bumpCart(); };
+}
+
+// Cart page: changing a quantity saves it right away (the form posts, the server checks stock)
+document.addEventListener("change", e => {
+    if (e.target.matches(".qty-input")) e.target.form.submit();
 });
 
 // =====================================================================
@@ -324,3 +362,10 @@ document.addEventListener("click", e => {
     if (img) img.classList.add("vt-bottle");      // only the clicked bottle carries the name
 });
 addEventListener("pageshow", () => document.querySelectorAll(".vt-bottle").forEach(el => el.classList.remove("vt-bottle")));
+
+// Checkout: the Confirm Payment button works once (a double-click sends a single request).
+// The server is still protected on its own by the unique checkout id.
+document.addEventListener("submit", e => {
+    const b = e.target.querySelector(".js-once");
+    if (b && !e.defaultPrevented) setTimeout(() => { b.disabled = true; b.textContent = "Processing payment…"; }, 0);
+});

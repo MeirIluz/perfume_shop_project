@@ -365,3 +365,30 @@ body.perfume-hover::before { opacity: 1; }
 .check { display: inline-flex; gap: .3rem; align-items: center; color: var(--text); font-size: .9rem; }
 .chips button.chip { cursor: pointer; }
 .sold { font-size: .75rem; color: var(--muted); }
+
+/* ---------- Accounts, cart, messages ---------- */
+.auth-card { max-width: 440px; margin: 2rem auto; padding: 2rem; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px var(--shadow); }
+.auth-card .form-control { background: var(--card-solid); color: var(--text); border-color: var(--line); }
+.nav-hello { color: var(--muted); font-size: .9rem; margin: 0 .25rem; white-space: nowrap; }
+.glass-nav .btn-link.nav-link { color: var(--text); text-decoration: none; }
+.cart-count { position: absolute; top: -6px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold-dark); color: #fff; font-size: .7rem; line-height: 18px; text-align: center; font-weight: 700; }
+.cart-count.empty { display: none; }
+.actions form { flex: 1; display: flex; }
+.actions form .btn { flex: 1; }
+.flash { margin-top: .5rem; }
+.toast-msg { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0; z-index: 200; padding: .7rem 1.2rem; border-radius: 12px; background: #2e7d4f; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.3); transition: opacity .25s, transform .25s; pointer-events: none; }
+.toast-msg.show { opacity: 1; transform: translate(-50%, 0); }
+.toast-msg.error { background: #b0302a; }
+.cart-table { background: var(--card); border-radius: 18px; padding: .5rem 1rem; border: 1px solid var(--line); }
+.cart-table .table { color: var(--text); --bs-table-bg: transparent; --bs-table-color: var(--text); }
+.cart-product { display: flex; align-items: center; gap: .8rem; }
+.cart-product .bottle-img, .cart-product svg { width: 56px; height: 70px; margin: 0; }
+.qty-input { width: 80px; }
+tr.unavailable { opacity: .6; }
+.cart-summary { text-align: right; margin-top: 1.2rem; }
+.cart-total { font-size: 1.4rem; margin: .4rem 0 .8rem; }
+
+.status { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 600; color: #fff; background: #8a8a8a; }
+.status-Pending { background: #b98a2e; } .status-Processing { background: #3d6fb6; } .status-Shipped { background: #7a52b3; } .status-Delivered { background: #2e7d4f; }
+
+.qty-input { background: var(--card-solid); color: var(--text); border-color: var(--line); }

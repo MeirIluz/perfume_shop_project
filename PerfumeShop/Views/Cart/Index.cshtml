@@ -1,0 +1,75 @@
+@model List<PerfumeShop.Services.CartLine>
+@{
+    ViewData["Title"] = "Your cart";
+    var now = DateTime.Now;
+    var total = Model.Where(l => l.Available).Sum(l => l.LineTotal(now));
+    var savings = Model.Where(l => l.Available).Sum(l => l.Discount(now));
+}
+
+<h1 class="mb-4">Your cart</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Your cart is empty. <a asp-controller="Products" asp-action="Index">Browse perfumes</a></div>
+    return;
+}
+
+<div class="table-responsive cart-table">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Perfume</th><th>Unit price</th><th>Quantity</th><th>Discount</th><th class="text-end">Total</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var line in Model)
+            {
+                var p = line.Product;
+                <tr class="@(line.Available ? "" : "unavailable")">
+                    <td>
+                        <div class="cart-product">
+                            <partial name="_Bottle" model="p" />
+                            <div>
+                                <div class="brand">@p.Brand</div>
+                                <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id">@p.Name</a>
+                                @if (p.IsHidden || p.IsDeleted)
+                                {
+                                    <div class="text-danger small">No longer available. Please remove it.</div>
+                                }
+                                else if (p.Stock < line.Quantity)
+                                {
+                                    <div class="text-danger small">Only @p.Stock left in stock.</div>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                    <td><partial name="_Price" model="p" /></td>
+                    <td>
+                        @* changing the number posts the form (site.js); a button is there too for no-JS *@
+                        <form asp-action="Update" method="post" class="qty-form">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <input type="number" name="quantity" value="@line.Quantity" min="1" max="@PerfumeShop.Services.CartService.MaxPerLine" class="form-control qty-input" aria-label="Quantity" />
+                            <noscript><button class="btn btn-sm btn-shop-outline">Update</button></noscript>
+                        </form>
+                    </td>
+                    <td>@(line.Discount(now) > 0 ? "-" + line.Discount(now).ToString("C") : "—")</td>
+                    <td class="text-end fw-semibold">@line.LineTotal(now).ToString("C")</td>
+                    <td>
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <button class="btn btn-sm btn-link text-danger" aria-label="Remove @p.Name">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="cart-summary">
+    @if (savings > 0)
+    {
+        <div class="text-success">You save @savings.ToString("C")</div>
+    }
+    <div class="cart-total">Total: <strong>@total.ToString("C")</strong></div>
+    <a asp-controller="Checkout" asp-action="Index" class="btn btn-shop btn-lg">Go to checkout</a>
+    <div class="small text-muted mt-1">Prices and stock are checked again at checkout.</div>
+</div>

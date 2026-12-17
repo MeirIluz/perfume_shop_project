@@ -1,0 +1,19 @@
+@model PerfumeShop.Models.Order
+@{
+    ViewData["Title"] = "Thank you";
+}
+
+<div class="auth-card text-center" style="max-width:560px">
+    <div style="font-size:3rem">🎉</div>
+    <h1>Thank you for your order!</h1>
+    <p>Payment approved. Order <strong>#@Model.Id</strong> is now <span class="status status-@Model.Status">@Model.Status</span>.</p>
+    <table class="table text-start">
+        @foreach (var i in Model.Items)
+        {
+            <tr><td>@i.ProductName × @i.Quantity</td><td class="text-end">@((i.UnitPrice * i.Quantity).ToString("C"))</td></tr>
+        }
+        <tr><th>Total paid</th><th class="text-end">@Model.Total.ToString("C")</th></tr>
+    </table>
+    <a asp-controller="Orders" asp-action="Index" class="btn btn-shop">See my orders</a>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-shop-outline">Keep shopping</a>
+</div>

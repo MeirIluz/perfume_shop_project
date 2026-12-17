@@ -1,0 +1,164 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PerfumeShop.Data;
+using PerfumeShop.Models;
+using PerfumeShop.Services;
+using PerfumeShop.ViewModels;
+
+namespace PerfumeShop.Controllers;
+
+// Checkout + simulated payment. Only logged-in customers, only over HTTPS.
+[RequireHttps]
+public class CheckoutController : Controller
+{
+    private const string BuyNowKey = "buynow";   // session: the product id chosen with "Buy Now"
+    private readonly ShopDbContext _db;
+    private readonly CartService _cart;
+
+    public CheckoutController(ShopDbContext db, CartService cart)
+    {
+        _db = db;
+        _cart = cart;
+    }
+
+    private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    // POST /Checkout/BuyNow: remember the perfume, then go to checkout (guests log in first and come back)
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> BuyNow(int productId)
+    {
+        if (User.IsInRole(Roles.Admin)) { TempData["Error"] = "Admin accounts can't shop. Log in as a customer to buy perfumes."; return RedirectToAction("Index", "Products"); }
+        var p = await _db.Products.FirstOrDefaultAsync(x => x.Id == productId && !x.IsHidden && !x.IsDeleted);
+        if (p == null || p.Stock == 0)
+        {
+            TempData["Error"] = p == null ? "This perfume is not available." : $"{p.Name} is out of stock.";
+            return RedirectToAction("Index", "Products");
+        }
+        HttpContext.Session.SetInt32(BuyNowKey, productId);
+        return RedirectToAction(nameof(Index), new { buyNow = true });
+    }
+
+    // GET /Checkout (the cart) or /Checkout?buyNow=true (one perfume)
+    [Authorize(Roles = Roles.Customer)]
+    public async Task<IActionResult> Index(bool buyNow = false)
+    {
+        var vm = new CheckoutViewModel { CheckoutId = Guid.NewGuid(), BuyNow = buyNow };
+        var error = await FillLinesAsync(vm);
+        if (error != null) { TempData["Error"] = error; return buyNow ? RedirectToAction("Index", "Products") : RedirectToAction("Index", "Cart"); }
+        return View(vm);
+    }
+
+    // POST /Checkout/Confirm: the "Confirm Payment" button
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roles.Customer)]
+    public async Task<IActionResult> Confirm(CheckoutViewModel vm)
+    {
+        // 1. Same checkout confirmed again (double-click / refresh / back+resubmit)? Show the order it already made.
+        var existing = await _db.Orders.FirstOrDefaultAsync(o => o.CheckoutId == vm.CheckoutId && o.UserId == UserId);
+        if (existing != null) return RedirectToAction(nameof(Done), new { id = existing.Id });
+
+        // 2. Recalculate everything on the server: current prices, discounts and stock. Nothing from the form is trusted.
+        var error = await FillLinesAsync(vm);
+        if (error != null) ModelState.AddModelError("", error);
+        if (!ModelState.IsValid) return View("Index", vm);
+
+        // 3. Simulated payment. A declined card stops here: no order, no stock change.
+        var (approved, message) = PaymentSimulator.Charge(vm.Digits, vm.Total);
+        if (!approved)
+        {
+            ModelState.AddModelError("", message);
+            return View("Index", vm);
+        }
+
+        // 4. One database transaction: take the stock and save the order together, or nothing at all.
+        await using var tx = await _db.Database.BeginTransactionAsync();
+        foreach (var line in vm.Lines)
+        {
+            var id = line.Product.Id; var qty = line.Quantity;
+            // Conditional update = "take qty only if there are still at least qty left", done by SQL Server in one step.
+            // If two customers race for the last bottle, the second update finds Stock = 0 and changes 0 rows.
+            int changed = await _db.Products
+                .Where(p => p.Id == id && p.Stock >= qty && !p.IsHidden && !p.IsDeleted)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - qty));
+            if (changed == 0)
+            {
+                await tx.RollbackAsync();
+                ModelState.AddModelError("", $"Sorry, {line.Product.Name} just sold out or has fewer than {qty} left. Your payment was cancelled and nothing was charged.");
+                await FillLinesAsync(vm);
+                return View("Index", vm);
+            }
+        }
+
+        var now = DateTime.Now;
+        var order = new Order
+        {
+            UserId = UserId,
+            CheckoutId = vm.CheckoutId,
+            CreatedAt = now,
+            Status = OrderStatus.Pending,
+            Total = vm.Total,
+            Items = vm.Lines.Select(l => new OrderItem
+            {
+                ProductId = l.Product.Id, ProductName = l.Product.Name, UnitPrice = l.UnitPrice(now), Quantity = l.Quantity
+            }).ToList(),
+        };
+        _db.Orders.Add(order);
+        try
+        {
+            await _db.SaveChangesAsync();   // the unique CheckoutId index rejects a second order for the same checkout
+            await tx.CommitAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // two copies of the same confirmation arrived at the same moment: the other one already made the order
+            await tx.RollbackAsync();
+            _db.ChangeTracker.Clear();
+            var other = await _db.Orders.FirstOrDefaultAsync(o => o.CheckoutId == vm.CheckoutId);
+            if (other != null) return RedirectToAction(nameof(Done), new { id = other.Id });
+            throw;
+        }
+
+        if (vm.BuyNow) HttpContext.Session.Remove(BuyNowKey);
+        else await _cart.ClearAsync();
+
+        // Post/Redirect/Get: refreshing the next page only reloads it, it can't post the payment again
+        return RedirectToAction(nameof(Done), new { id = order.Id });
+    }
+
+    // GET /Checkout/Done/5: thank-you page (only for the customer who owns the order)
+    [Authorize(Roles = Roles.Customer)]
+    public async Task<IActionResult> Done(int id)
+    {
+        var order = await _db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == id && o.UserId == UserId);
+        if (order == null) return NotFound();
+        return View(order);
+    }
+
+    // Builds the lines being bought, with current prices. Returns an error message if something can't be bought.
+    private async Task<string?> FillLinesAsync(CheckoutViewModel vm)
+    {
+        var now = DateTime.Now;
+        if (vm.BuyNow)
+        {
+            var pid = HttpContext.Session.GetInt32(BuyNowKey);
+            var p = pid == null ? null : await _db.Products.Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == pid);
+            if (p == null) return "Your Buy Now choice expired. Please choose the perfume again.";
+            vm.Lines = new() { new CartLine(p, 1) };
+        }
+        else
+        {
+            vm.Lines = await _cart.GetLinesAsync();
+            if (vm.Lines.Count == 0) return "Your cart is empty.";
+        }
+
+        foreach (var l in vm.Lines)
+        {
+            if (l.Product.IsHidden || l.Product.IsDeleted) return $"{l.Product.Name} is no longer sold. Please remove it from your cart.";
+            if (l.Product.Stock == 0) return $"{l.Product.Name} is out of stock. Please remove it from your cart.";
+            if (l.Quantity > l.Product.Stock) return $"Only {l.Product.Stock} of {l.Product.Name} left, but you asked for {l.Quantity}. Please change the quantity.";
+        }
+        vm.Total = vm.Lines.Sum(l => l.LineTotal(now));
+        return null;
+    }
+}

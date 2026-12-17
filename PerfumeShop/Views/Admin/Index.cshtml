@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Admin";
+}
+
+<h1 class="mb-4">Admin dashboard</h1>
+<div class="row g-3">
+    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Products</div>Products</div></div>
+    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Customers</div>Customers</div></div>
+    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Orders</div>Orders</div></div>
+    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Pending</div>Pending orders</div></div>
+</div>

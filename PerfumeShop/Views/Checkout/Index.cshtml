@@ -1,0 +1,72 @@
+@model PerfumeShop.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var now = DateTime.Now;
+}
+
+<h1 class="mb-4">Checkout</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5 order-lg-2">
+        <div class="cart-table p-3">
+            <h2 class="h5">Your order</h2>
+            <table class="table align-middle mb-2">
+                <tbody>
+                    @foreach (var l in Model.Lines)
+                    {
+                        <tr>
+                            <td>@l.Product.Name <span class="text-muted">× @l.Quantity</span></td>
+                            <td class="text-end">
+                                @if (l.Discount(now) > 0) { <span class="price-old">@((l.Product.Price * l.Quantity).ToString("C"))</span> }
+                                @l.LineTotal(now).ToString("C")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="cart-total text-end">Total: <strong>@Model.Total.ToString("C")</strong></div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <form asp-action="Confirm" method="post" class="auth-card m-0" style="max-width:none">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            @* the checkout id makes this exact payment form usable once; BuyNow says what is being bought *@
+            <input type="hidden" asp-for="CheckoutId" />
+            <input type="hidden" asp-for="BuyNow" />
+
+            <h2 class="h5">Payment (simulated)</h2>
+            <p class="small text-muted">
+                No real money moves. Test cards: <code>4242 4242 4242 4242</code> is approved,
+                <code>4000 0000 0000 0002</code> is declined. Card details are checked and then discarded, never stored.
+            </p>
+
+            <div class="mb-3">
+                <label asp-for="CardholderName" class="form-label"></label>
+                <input asp-for="CardholderName" class="form-control" autocomplete="cc-name" />
+                <span asp-validation-for="CardholderName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CardNumber" class="form-label"></label>
+                <input asp-for="CardNumber" class="form-control" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" />
+                <span asp-validation-for="CardNumber" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col mb-3">
+                    <label asp-for="Expiry" class="form-label"></label>
+                    <input asp-for="Expiry" class="form-control" autocomplete="cc-exp" placeholder="08/28" />
+                    <span asp-validation-for="Expiry" class="text-danger small"></span>
+                </div>
+                <div class="col mb-3">
+                    <label asp-for="Cvv" class="form-label"></label>
+                    <input asp-for="Cvv" class="form-control" inputmode="numeric" autocomplete="cc-csc" maxlength="3" />
+                    <span asp-validation-for="Cvv" class="text-danger small"></span>
+                </div>
+            </div>
+            @* disabled on submit (site.js) so a double-click sends only one request *@
+            <button type="submit" class="btn btn-shop btn-lg w-100 js-once">Confirm Payment · @Model.Total.ToString("C")</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

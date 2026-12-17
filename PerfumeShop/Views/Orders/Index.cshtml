@@ -1,0 +1,29 @@
+@model List<PerfumeShop.Models.Order>
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<h1 class="mb-4">My orders</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">You haven't ordered anything yet. <a asp-controller="Products" asp-action="Index">Browse perfumes</a></div>
+}
+
+@foreach (var o in Model)
+{
+    <div class="cart-table mb-3 p-3">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <strong>Order #@o.Id</strong>
+            <span class="text-muted">@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+            <span class="status status-@o.Status">@o.Status</span>
+        </div>
+        <table class="table table-sm mt-2 mb-1">
+            @foreach (var i in o.Items)
+            {
+                <tr><td>@i.ProductName</td><td>× @i.Quantity</td><td class="text-end">@((i.UnitPrice * i.Quantity).ToString("C"))</td></tr>
+            }
+        </table>
+        <div class="text-end">Total: <strong>@o.Total.ToString("C")</strong></div>
+    </div>
+}

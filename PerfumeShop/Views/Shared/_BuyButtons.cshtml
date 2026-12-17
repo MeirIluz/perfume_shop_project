@@ -1,0 +1,18 @@
+@model PerfumeShop.Models.Product
+@{
+    var small = ViewData["Small"] as bool? == true ? "btn-sm" : "";
+}
+@* Two small POST forms (the form tag helper adds the anti-forgery token automatically).
+   Add to Cart: site.js sends it with fetch() and plays the flying-bottle animation; without JS it posts normally.
+   Buy Now: goes straight to checkout with just this perfume (log in first if needed). *@
+<div class="actions">
+    <form asp-controller="Cart" asp-action="Add" method="post" class="js-add-form">
+        <input type="hidden" name="productId" value="@Model.Id" />
+        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+        <button type="submit" class="btn btn-shop @small js-add-to-cart">Add to Cart</button>
+    </form>
+    <form asp-controller="Checkout" asp-action="BuyNow" method="post">
+        <input type="hidden" name="productId" value="@Model.Id" />
+        <button type="submit" class="btn btn-shop-outline @small">Buy Now</button>
+    </form>
+</div>
