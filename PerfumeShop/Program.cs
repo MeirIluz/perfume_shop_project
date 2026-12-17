@@ -46,6 +46,16 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<CartService>();
 
+// fetch() requests send the anti-forgery token in this header instead of a form field
+builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken");
+
+// HttpClient for the Gemini REST API, with a time limit so a slow AI never hangs the page
+builder.Services.AddHttpClient<GeminiClient>(c =>
+{
+    c.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+    c.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("Gemini:TimeoutSeconds", 15.0));
+});
+
 var app = builder.Build();
 
 // demo accounts + past orders, only the first time (see Data/DbSeeder.cs)

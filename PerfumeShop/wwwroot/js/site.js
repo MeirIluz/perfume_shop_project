@@ -374,3 +374,99 @@ document.addEventListener("submit", e => {
     const f = e.target.closest(".js-confirm");
     if (f && !confirm(f.dataset.confirm || "Are you sure?")) e.preventDefault();
 }, true);
+
+// =====================================================================
+// AI perfume advisor (the panel in the corner).
+// Sends {"message": "...", "history": [...]} as JSON to POST /Assistant/Ask
+// (anti-forgery token in a header) and shows the JSON answer:
+//   200 {reply, intent, noMatch, products:[...]}  -> the reply + up to 3 product cards from the database
+//   400 / 502 / 504 {error}                        -> the error text; the rest of the shop keeps working
+// =====================================================================
+(() => {
+    const box = document.getElementById("advisor");
+    if (!box) return;
+    const panel = box.querySelector(".advisor-panel"), toggle = box.querySelector(".advisor-toggle");
+    const log = box.querySelector(".advisor-log"), form = box.querySelector(".advisor-form");
+    const input = form.querySelector("input[name=message]");
+    const token = form.querySelector("input[name=__RequestVerificationToken]").value;
+    const history = JSON.parse(sessionStorage.getItem("advisor") || "[]");   // kept while the tab is open
+
+    const open = show => {
+        panel.hidden = !show;
+        box.dataset.open = show;
+        toggle.setAttribute("aria-expanded", show);
+        if (show) { input.focus(); log.scrollTop = log.scrollHeight; }
+    };
+    toggle.addEventListener("click", () => open(panel.hidden));
+    box.querySelector(".advisor-close").addEventListener("click", () => open(false));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) open(false); });
+
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const money = n => "$" + Number(n).toFixed(2);
+    const say = (text, who, extra = "") => {
+        const p = document.createElement("div");
+        p.className = "msg " + who + extra;
+        p.textContent = text;
+        log.appendChild(p);
+        log.scrollTop = log.scrollHeight;
+        return p;
+    };
+    const cards = products => {
+        if (!products.length) return;
+        const wrap = document.createElement("div");
+        wrap.className = "advisor-cards";
+        wrap.innerHTML = products.map(p => `
+            <div class="advisor-card" style="--pc:${esc(p.color)}">
+                <a href="${esc(p.url)}">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="">` : ""}</a>
+                <div class="advisor-card-body">
+                    <div class="brand">${esc(p.brand)}</div>
+                    <a href="${esc(p.url)}" class="name">${esc(p.name)}</a>
+                    <div>${p.regularPrice ? `<s>${money(p.regularPrice)}</s> ` : ""}<b>${money(p.price)}</b>
+                        <span class="${p.stock > 0 ? "in" : "out"}">${p.stock > 0 ? "in stock" : "out of stock"}</span></div>
+                    ${p.stock > 0 ? `<form action="/Cart/Add" method="post" class="js-add-form">
+                        <input type="hidden" name="__RequestVerificationToken" value="${esc(token)}">
+                        <input type="hidden" name="productId" value="${p.id}">
+                        <button class="btn btn-shop btn-sm js-add-to-cart">Add to Cart</button></form>` : ""}
+                </div>
+            </div>`).join("");
+        log.appendChild(wrap);
+        log.scrollTop = log.scrollHeight;
+    };
+
+    // replay this tab's earlier conversation
+    history.forEach(h => say(h.text, h.role === "user" ? "me" : "bot"));
+
+    async function ask(message) {
+        say(message, "me");
+        input.value = "";
+        form.querySelector("button").disabled = true;
+        const thinking = say("Smelling the shelves…", "bot", " thinking");
+        try {
+            const res = await fetch("/Assistant/Ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
+                body: JSON.stringify({ message, history: history.slice(-6) }),
+            });
+            const data = await res.json();
+            thinking.remove();
+            if (!res.ok) { say(data.error || "Something went wrong. Please try again.", "bot", " error"); return; }
+            say(data.reply, "bot", data.noMatch ? " nomatch" : "");
+            cards(data.products);
+            history.push({ role: "user", text: message }, { role: "model", text: data.reply });
+            sessionStorage.setItem("advisor", JSON.stringify(history.slice(-8)));
+        } catch {
+            thinking.remove();
+            say("I can't reach the shop right now. Please check your connection and try again.", "bot", " error");
+        } finally {
+            form.querySelector("button").disabled = false;
+            input.focus();
+        }
+    }
+
+    form.addEventListener("submit", e => {
+        e.preventDefault();
+        const m = input.value.trim();
+        if (m) ask(m);
+    });
+    box.querySelectorAll(".advisor-ideas button").forEach(b => b.addEventListener("click", () => ask(b.textContent)));
+})();

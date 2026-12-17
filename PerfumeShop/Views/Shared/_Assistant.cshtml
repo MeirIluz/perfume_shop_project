@@ -1,0 +1,35 @@
+@* The AI perfume advisor: a small panel in the corner of every page.
+   site.js sends the question as JSON to POST /Assistant/Ask and draws the answer and product cards. *@
+<div id="advisor" class="advisor" data-open="false">
+    <button type="button" class="advisor-toggle" aria-expanded="false" aria-controls="advisor-panel">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v3h-4z"/><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3Z"/><path d="M7 13h10"/></svg>
+        <span>Ask the perfumer</span>
+    </button>
+
+    <section id="advisor-panel" class="advisor-panel" role="dialog" aria-label="Perfume advisor" hidden>
+        <header>
+            <div>
+                <span class="eyebrow">Perfume advisor</span>
+                <div class="advisor-title">Tell me what you like.</div>
+            </div>
+            <button type="button" class="advisor-close" aria-label="Close the advisor">×</button>
+        </header>
+
+        <div class="advisor-log" aria-live="polite">
+            <p class="msg bot">Describe a mood, a season or notes you love, and I'll pick from our shelves. You can also ask me to compare two perfumes.</p>
+            <div class="advisor-ideas">
+                <button type="button">A fresh scent for summer under $150</button>
+                <button type="button">Compare Sauvage and Bleu de Chanel</button>
+                <button type="button">Something sweet with vanilla for evenings</button>
+            </div>
+        </div>
+
+        <form class="advisor-form" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <input name="message" maxlength="500" placeholder="e.g. a warm woody perfume for winter" aria-label="Your question" />
+            <button type="submit" aria-label="Send">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </button>
+        </form>
+    </section>
+</div>
