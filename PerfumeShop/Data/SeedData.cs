@@ -1,4 +1,4 @@
-using PerfumeShop.Models;
+﻿using PerfumeShop.Models;
 
 namespace PerfumeShop.Data;
 
@@ -15,6 +15,52 @@ public static class SeedData
         new() { Id = 5, Name = "Gift Sets" },
     };
 
+    // Main accords per product id (strength 1-100), in the style of fragrance sites' accord bars
+    private static readonly Dictionary<int, string> AccordsById = new()
+    {
+        [1] = "fresh spicy:100, amber:75, citrus:70, aromatic:60, warm spicy:50, woody:45",
+        [2] = "citrus:100, woody:80, amber:60, aromatic:55, warm spicy:50",
+        [3] = "marine:100, aromatic:75, citrus:60, woody:55, smoky:45",
+        [4] = "vanilla:100, fresh:80, aromatic:70, green:60, sweet:55, fruity:50",
+        [5] = "warm spicy:100, sweet:85, leather:70, citrus:50, amber:45",
+        [6] = "fresh spicy:100, aromatic:85, woody:70, fruity:55, amber:50",
+        [7] = "aromatic:100, vanilla:85, warm spicy:75, lavender:70, fresh spicy:55",
+        [8] = "aldehydic:100, floral:90, powdery:75, woody:55, citrus:45",
+        [9] = "citrus:100, patchouli:85, rose:75, woody:60, floral:55",
+        [10] = "sweet:100, vanilla:90, powdery:70, fruity:60, floral:50",
+        [11] = "coffee:100, vanilla:90, sweet:85, white floral:60, warm spicy:45",
+        [12] = "white floral:100, floral:90, fruity:70, sweet:55, fresh:45",
+        [13] = "white floral:100, tuberose:90, floral:75, powdery:50",
+        [14] = "floral:100, patchouli:80, sweet:75, powdery:60, white floral:50",
+        [15] = "floral:100, fruity:80, fresh:65, musky:55, sweet:45",
+        [16] = "citrus:100, fresh:85, aromatic:70, green:60, floral:45",
+        [17] = "marine:100, salty:85, aromatic:70, woody:55, fresh:50",
+        [18] = "woody:100, leather:80, powdery:65, warm spicy:55, smoky:45",
+        [19] = "woody:100, fresh spicy:75, citrus:65, vanilla:55, smoky:45",
+        [20] = "sweet:100, tobacco:90, boozy:85, vanilla:75, warm spicy:55",
+        [21] = "oud:100, woody:85, warm spicy:65, amber:55, smoky:45",
+        [22] = "amber:100, woody:80, warm spicy:60, metallic:55, sweet:50",
+        [23] = "fruity:100, woody:80, smoky:70, fresh:60, musky:50",
+        [24] = "vanilla:100, fruity:80, aromatic:70, warm spicy:65, woody:55",
+        [25] = "sweet:100, vanilla:90, white floral:75, citrus:55, musky:50",
+        [26] = "oud:100, warm spicy:85, woody:75, aromatic:55, smoky:45",
+        [27] = "fresh spicy:100, amber:75, citrus:70, aromatic:60, warm spicy:50, woody:45",
+        [28] = "sweet:100, vanilla:90, powdery:70, fruity:60, floral:50",
+        [29] = "vanilla:100, fresh:80, aromatic:70, green:60, sweet:55, fruity:50",
+        [30] = "fresh:80, woody:75, sweet:65, floral:60, warm spicy:55",
+    };
+
+    static SeedData()
+    {
+        // Photos live in wwwroot/images/products/{id}.png; gift sets reuse their perfume's photo
+        var photoOf = new Dictionary<int, int> { [27] = 1, [28] = 10, [29] = 4, [30] = 20 };
+        foreach (var p in Products)
+        {
+            p.Accords = AccordsById[p.Id];
+            p.ImageUrl = $"/images/products/{photoOf.GetValueOrDefault(p.Id, p.Id)}.png";
+        }
+    }
+
     private static string Specs(string conc, int ml, string top, string heart, string baseNotes, string longevity, string season) =>
         $"Concentration: {conc}; Size: {ml} ml; Top notes: {top}; Heart notes: {heart}; Base notes: {baseNotes}; Longevity: {longevity}; Best season: {season}";
 
@@ -30,7 +76,7 @@ public static class SeedData
         P(2, "Bleu de Chanel Eau de Parfum", "Chanel", 1, 175m, 18, "#1F2A44",
             "A woody aromatic scent that opens with citrus and settles into smooth sandalwood and incense.",
             Specs("EDP", 100, "Grapefruit, lemon, mint, pink pepper", "Ginger, jasmine, nutmeg", "Incense, sandalwood, cedar, labdanum", "Long (8h+)", "All year")),
-        P(3, "Acqua di Giò Profumo", "Giorgio Armani", 1, 135m, 15, "#3A6EA5",
+        P(3, "Acqua di GiÃ² Profumo", "Giorgio Armani", 1, 135m, 15, "#3A6EA5",
             "An aquatic fragrance where sea notes meet dark incense and patchouli.",
             Specs("Parfum", 75, "Sea notes, bergamot", "Geranium, sage, rosemary", "Incense, patchouli", "Moderate (6-8h)", "Spring, summer")),
         P(4, "Eros Eau de Toilette", "Versace", 1, 110m, 30, "#1FA59A",
@@ -40,20 +86,20 @@ public static class SeedData
             "A spicy leather scent with cinnamon and blood mandarin, famous for its gold-bar bottle.",
             Specs("EDT", 100, "Grapefruit, mint, blood mandarin", "Cinnamon, spicy notes, rose", "Leather, amber, woody notes", "Long (8h+)", "Autumn, winter")),
         P(6, "Y Eau de Parfum", "Yves Saint Laurent", 1, 150m, 20, "#4A4F57",
-            "A fresh and woody fougère: crisp apple and ginger over sage and amberwood.",
+            "A fresh and woody fougÃ¨re: crisp apple and ginger over sage and amberwood.",
             Specs("EDP", 100, "Apple, ginger, bergamot", "Sage, juniper berries, geranium", "Amberwood, tonka bean, cedar, vetiver, olibanum", "Long (8h+)", "All year")),
         P(7, "Le Male Eau de Toilette", "Jean Paul Gaultier", 1, 105m, 0, "#5B8DB8",
-            "A classic aromatic fougère with lavender and mint over warm vanilla.",
+            "A classic aromatic fougÃ¨re with lavender and mint over warm vanilla.",
             Specs("EDT", 125, "Lavender, mint, cardamom, bergamot, artemisia", "Cinnamon, orange blossom, cumin", "Vanilla, tonka bean, amber, sandalwood, cedar", "Long (8h+)", "Autumn, winter")),
 
         // ---- Women ----
-        P(8, "N°5 Eau de Parfum", "Chanel", 2, 180m, 14, "#E8C872",
+        P(8, "NÂ°5 Eau de Parfum", "Chanel", 2, 180m, 14, "#E8C872",
             "The legendary floral-aldehyde bouquet of rose and jasmine on a soft vanilla-sandalwood base.",
             Specs("EDP", 100, "Aldehydes, ylang-ylang, neroli, bergamot", "Iris, jasmine, rose, lily of the valley", "Sandalwood, vanilla, amber, vetiver", "Long (8h+)", "Autumn, winter")),
         P(9, "Coco Mademoiselle Eau de Parfum", "Chanel", 2, 175m, 22, "#E9A6A6",
             "A fresh oriental with sparkling orange and a modern patchouli heart.",
             Specs("EDP", 100, "Orange, mandarin, bergamot", "Rose, jasmine, litchi", "Patchouli, vanilla, vetiver, white musk", "Long (8h+)", "All year")),
-        P(10, "La Vie Est Belle Eau de Parfum", "Lancôme", 2, 150m, 26, "#D98BA0",
+        P(10, "La Vie Est Belle Eau de Parfum", "LancÃ´me", 2, 150m, 26, "#D98BA0",
             "A sweet gourmand with iris, praline and vanilla - joyful and long-lasting.",
             Specs("EDP", 100, "Black currant, pear", "Iris, jasmine, orange blossom", "Praline, vanilla, patchouli, tonka bean", "Very long (10h+)", "Autumn, winter")),
         P(11, "Black Opium Eau de Parfum", "Yves Saint Laurent", 2, 145m, 19, "#3B1F3A",
@@ -106,7 +152,7 @@ public static class SeedData
         P(25, "Love, Don't Be Shy Eau de Parfum", "Kilian Paris", 4, 295m, 4, "#F2B5A0",
             "A sweet orange-blossom and marshmallow gourmand.",
             Specs("EDP", 50, "Neroli, bergamot, pink pepper, coriander", "Orange blossom, iris, jasmine, honeysuckle, rose", "Marshmallow, vanilla, caramel, musk, labdanum", "Long (8h+)", "Autumn, winter")),
-        P(26, "Oud for Greatness Eau de Parfum", "Initio Parfums Privés", 4, 345m, 0, "#5E2129",
+        P(26, "Oud for Greatness Eau de Parfum", "Initio Parfums PrivÃ©s", 4, 345m, 0, "#5E2129",
             "A powerful oud with saffron, nutmeg and lavender.",
             Specs("EDP", 90, "Saffron, nutmeg, lavender", "Agarwood (oud)", "Patchouli, musk", "Very long (10h+)", "Autumn, winter")),
 
@@ -114,7 +160,7 @@ public static class SeedData
         P(27, "Sauvage Eau de Toilette Gift Set", "Dior", 5, 175m, 10, "#34567F",
             "Sauvage EDT 100 ml with a 10 ml travel spray and a 75 ml shower gel.",
             Specs("EDT", 110, "Calabrian bergamot, pepper", "Sichuan pepper, lavender, geranium, elemi", "Ambroxan, cedar, labdanum", "Long (8h+)", "All year") + "; Set contents: 100 ml EDT, 10 ml travel spray, 75 ml shower gel"),
-        P(28, "La Vie Est Belle Gift Set", "Lancôme", 5, 120m, 12, "#E0A3B5",
+        P(28, "La Vie Est Belle Gift Set", "LancÃ´me", 5, 120m, 12, "#E0A3B5",
             "La Vie Est Belle EDP 50 ml with a 10 ml travel spray and a 50 ml body lotion.",
             Specs("EDP", 60, "Black currant, pear", "Iris, jasmine, orange blossom", "Praline, vanilla, patchouli, tonka bean", "Very long (10h+)", "Autumn, winter") + "; Set contents: 50 ml EDP, 10 ml travel spray, 50 ml body lotion"),
         P(29, "Eros Eau de Toilette Gift Set", "Versace", 5, 125m, 14, "#26B5A8",

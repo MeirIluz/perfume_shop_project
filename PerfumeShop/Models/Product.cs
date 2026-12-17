@@ -39,6 +39,19 @@ public class Product : IValidatableObject
     [StringLength(2000)]
     public string Specifications { get; set; } = "";
 
+    // Main accords with strength 1-100, e.g. "woody:100, vanilla:80, citrus:55"
+    [StringLength(500)]
+    [RegularExpression(@"^\s*([a-z ]+:\s*\d{1,3}\s*(,\s*|$))*$", ErrorMessage = "Accords must look like: woody:100, vanilla:80")]
+    public string Accords { get; set; } = "";
+
+    public List<(string Name, int Strength)> AccordList =>
+        Accords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(a => a.Split(':', StringSplitOptions.TrimEntries))
+            .Where(a => a.Length == 2 && int.TryParse(a[1], out _))
+            .Select(a => (a[0], Math.Clamp(int.Parse(a[1]), 1, 100)))
+            .OrderByDescending(a => a.Item2)
+            .ToList();
+
     // Main color of the bottle/juice, used by the gallery color-flow theme
     [Required]
     [RegularExpression("^#[0-9A-Fa-f]{6}$", ErrorMessage = "Color must look like #A1B2C3")]

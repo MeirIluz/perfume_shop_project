@@ -1,0 +1,11 @@
+@model PerfumeShop.Models.Product
+@using PerfumeShop.Models
+@* Accord bars: one bar per main accord, its width = its strength *@
+<div class="accords">
+    @foreach (var (name, strength) in Model.AccordList)
+    {
+        <div class="accord-bar" style="--w:@(strength)%;--ac:@AccordStyle.Color(name)">
+            <span>@AccordStyle.Icon(name) @name</span>
+        </div>
+    }
+</div>

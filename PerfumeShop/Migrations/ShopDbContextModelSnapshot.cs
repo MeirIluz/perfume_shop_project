@@ -78,6 +78,11 @@ namespace PerfumeShop.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Accords")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Brand")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -143,10 +148,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 1,
+                            Accords = "fresh spicy:100, amber:75, citrus:70, aromatic:60, warm spicy:50, woody:45",
                             Brand = "Dior",
                             CategoryId = 1,
                             ColorHex = "#2B4C7E",
                             Description = "A fresh, spicy fragrance built around bright Calabrian bergamot and a powerful ambroxan trail.",
+                            ImageUrl = "/images/products/1.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Sauvage Eau de Toilette",
@@ -157,10 +164,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 2,
+                            Accords = "citrus:100, woody:80, amber:60, aromatic:55, warm spicy:50",
                             Brand = "Chanel",
                             CategoryId = 1,
                             ColorHex = "#1F2A44",
                             Description = "A woody aromatic scent that opens with citrus and settles into smooth sandalwood and incense.",
+                            ImageUrl = "/images/products/2.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Bleu de Chanel Eau de Parfum",
@@ -171,13 +180,15 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 3,
+                            Accords = "marine:100, aromatic:75, citrus:60, woody:55, smoky:45",
                             Brand = "Giorgio Armani",
                             CategoryId = 1,
                             ColorHex = "#3A6EA5",
                             Description = "An aquatic fragrance where sea notes meet dark incense and patchouli.",
+                            ImageUrl = "/images/products/3.png",
                             IsDeleted = false,
                             IsHidden = false,
-                            Name = "Acqua di Giò Profumo",
+                            Name = "Acqua di GiÃ² Profumo",
                             Price = 135m,
                             Specifications = "Concentration: Parfum; Size: 75 ml; Top notes: Sea notes, bergamot; Heart notes: Geranium, sage, rosemary; Base notes: Incense, patchouli; Longevity: Moderate (6-8h); Best season: Spring, summer",
                             Stock = 15
@@ -185,10 +196,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 4,
+                            Accords = "vanilla:100, fresh:80, aromatic:70, green:60, sweet:55, fruity:50",
                             Brand = "Versace",
                             CategoryId = 1,
                             ColorHex = "#1FA59A",
                             Description = "A bold, sweet fragrance with mint and green apple over a warm vanilla base.",
+                            ImageUrl = "/images/products/4.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Eros Eau de Toilette",
@@ -199,10 +212,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 5,
+                            Accords = "warm spicy:100, sweet:85, leather:70, citrus:50, amber:45",
                             Brand = "Paco Rabanne",
                             CategoryId = 1,
                             ColorHex = "#D4A017",
                             Description = "A spicy leather scent with cinnamon and blood mandarin, famous for its gold-bar bottle.",
+                            ImageUrl = "/images/products/5.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "1 Million Eau de Toilette",
@@ -213,10 +228,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 6,
+                            Accords = "fresh spicy:100, aromatic:85, woody:70, fruity:55, amber:50",
                             Brand = "Yves Saint Laurent",
                             CategoryId = 1,
                             ColorHex = "#4A4F57",
-                            Description = "A fresh and woody fougère: crisp apple and ginger over sage and amberwood.",
+                            Description = "A fresh and woody fougÃ¨re: crisp apple and ginger over sage and amberwood.",
+                            ImageUrl = "/images/products/6.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Y Eau de Parfum",
@@ -227,10 +244,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 7,
+                            Accords = "aromatic:100, vanilla:85, warm spicy:75, lavender:70, fresh spicy:55",
                             Brand = "Jean Paul Gaultier",
                             CategoryId = 1,
                             ColorHex = "#5B8DB8",
-                            Description = "A classic aromatic fougère with lavender and mint over warm vanilla.",
+                            Description = "A classic aromatic fougÃ¨re with lavender and mint over warm vanilla.",
+                            ImageUrl = "/images/products/7.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Le Male Eau de Toilette",
@@ -241,13 +260,15 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 8,
+                            Accords = "aldehydic:100, floral:90, powdery:75, woody:55, citrus:45",
                             Brand = "Chanel",
                             CategoryId = 2,
                             ColorHex = "#E8C872",
                             Description = "The legendary floral-aldehyde bouquet of rose and jasmine on a soft vanilla-sandalwood base.",
+                            ImageUrl = "/images/products/8.png",
                             IsDeleted = false,
                             IsHidden = false,
-                            Name = "N°5 Eau de Parfum",
+                            Name = "NÂ°5 Eau de Parfum",
                             Price = 180m,
                             Specifications = "Concentration: EDP; Size: 100 ml; Top notes: Aldehydes, ylang-ylang, neroli, bergamot; Heart notes: Iris, jasmine, rose, lily of the valley; Base notes: Sandalwood, vanilla, amber, vetiver; Longevity: Long (8h+); Best season: Autumn, winter",
                             Stock = 14
@@ -255,10 +276,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 9,
+                            Accords = "citrus:100, patchouli:85, rose:75, woody:60, floral:55",
                             Brand = "Chanel",
                             CategoryId = 2,
                             ColorHex = "#E9A6A6",
                             Description = "A fresh oriental with sparkling orange and a modern patchouli heart.",
+                            ImageUrl = "/images/products/9.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Coco Mademoiselle Eau de Parfum",
@@ -269,10 +292,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 10,
-                            Brand = "Lancôme",
+                            Accords = "sweet:100, vanilla:90, powdery:70, fruity:60, floral:50",
+                            Brand = "LancÃ´me",
                             CategoryId = 2,
                             ColorHex = "#D98BA0",
                             Description = "A sweet gourmand with iris, praline and vanilla - joyful and long-lasting.",
+                            ImageUrl = "/images/products/10.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "La Vie Est Belle Eau de Parfum",
@@ -283,10 +308,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 11,
+                            Accords = "coffee:100, vanilla:90, sweet:85, white floral:60, warm spicy:45",
                             Brand = "Yves Saint Laurent",
                             CategoryId = 2,
                             ColorHex = "#3B1F3A",
                             Description = "An addictive night scent of black coffee, white flowers and vanilla.",
+                            ImageUrl = "/images/products/11.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Black Opium Eau de Parfum",
@@ -297,10 +324,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 12,
+                            Accords = "white floral:100, floral:90, fruity:70, sweet:55, fresh:45",
                             Brand = "Dior",
                             CategoryId = 2,
                             ColorHex = "#F2C94C",
                             Description = "A luminous floral bouquet of jasmine, rose and ylang-ylang.",
+                            ImageUrl = "/images/products/12.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "J'adore Eau de Parfum",
@@ -311,10 +340,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 13,
+                            Accords = "white floral:100, tuberose:90, floral:75, powdery:50",
                             Brand = "Gucci",
                             CategoryId = 2,
                             ColorHex = "#F4B6C2",
                             Description = "A rich white-floral garden of tuberose and jasmine.",
+                            ImageUrl = "/images/products/13.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Bloom Eau de Parfum",
@@ -325,10 +356,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 14,
+                            Accords = "floral:100, patchouli:80, sweet:75, powdery:60, white floral:50",
                             Brand = "Viktor&Rolf",
                             CategoryId = 2,
                             ColorHex = "#F28DB2",
                             Description = "An explosion of flowers - orchid, jasmine and rose - over sweet patchouli.",
+                            ImageUrl = "/images/products/14.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Flowerbomb Eau de Parfum",
@@ -339,10 +372,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 15,
+                            Accords = "floral:100, fruity:80, fresh:65, musky:55, sweet:45",
                             Brand = "Marc Jacobs",
                             CategoryId = 2,
                             ColorHex = "#F7E8A4",
                             Description = "A light, playful floral with wild strawberry and violet.",
+                            ImageUrl = "/images/products/15.png",
                             IsDeleted = false,
                             IsHidden = true,
                             Name = "Daisy Eau de Toilette",
@@ -353,10 +388,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 16,
+                            Accords = "citrus:100, fresh:85, aromatic:70, green:60, floral:45",
                             Brand = "Calvin Klein",
                             CategoryId = 3,
                             ColorHex = "#C9D6C3",
                             Description = "The iconic clean citrus fragrance made to be shared.",
+                            ImageUrl = "/images/products/16.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "CK One Eau de Toilette",
@@ -367,10 +404,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 17,
+                            Accords = "marine:100, salty:85, aromatic:70, woody:55, fresh:50",
                             Brand = "Jo Malone London",
                             CategoryId = 3,
                             ColorHex = "#A9B9A1",
                             Description = "A breezy coastal scent of sea salt, sage and mineral notes.",
+                            ImageUrl = "/images/products/17.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Wood Sage & Sea Salt Cologne",
@@ -381,10 +420,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 18,
+                            Accords = "woody:100, leather:80, powdery:65, warm spicy:55, smoky:45",
                             Brand = "Le Labo",
                             CategoryId = 3,
                             ColorHex = "#B98B5E",
                             Description = "A smoky, leathery sandalwood that became a modern cult classic.",
+                            ImageUrl = "/images/products/18.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Santal 33 Eau de Parfum",
@@ -395,10 +436,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 19,
+                            Accords = "woody:100, fresh spicy:75, citrus:65, vanilla:55, smoky:45",
                             Brand = "Byredo",
                             CategoryId = 3,
                             ColorHex = "#8FA7B3",
                             Description = "A fresh woody scent of pine needles, incense and soft vanilla.",
+                            ImageUrl = "/images/products/19.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Gypsy Water Eau de Parfum",
@@ -409,10 +452,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 20,
+                            Accords = "sweet:100, tobacco:90, boozy:85, vanilla:75, warm spicy:55",
                             Brand = "Maison Margiela",
                             CategoryId = 3,
                             ColorHex = "#7A4A2A",
                             Description = "Inspired by a Brooklyn jazz bar: rum, tobacco leaf and vanilla.",
+                            ImageUrl = "/images/products/20.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Replica Jazz Club Eau de Toilette",
@@ -423,10 +468,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 21,
+                            Accords = "oud:100, woody:85, warm spicy:65, amber:55, smoky:45",
                             Brand = "Tom Ford",
                             CategoryId = 3,
                             ColorHex = "#4E3524",
                             Description = "Rare oud with rosewood and cardamom, smooth and smoky.",
+                            ImageUrl = "/images/products/21.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Oud Wood Eau de Parfum",
@@ -437,10 +484,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 22,
+                            Accords = "amber:100, woody:80, warm spicy:60, metallic:55, sweet:50",
                             Brand = "Maison Francis Kurkdjian",
                             CategoryId = 4,
                             ColorHex = "#C0392B",
                             Description = "A radiant amber-floral of saffron, jasmine and amberwood.",
+                            ImageUrl = "/images/products/22.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Baccarat Rouge 540 Eau de Parfum",
@@ -451,10 +500,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 23,
+                            Accords = "fruity:100, woody:80, smoky:70, fresh:60, musky:50",
                             Brand = "Creed",
                             CategoryId = 4,
                             ColorHex = "#2E3B2F",
                             Description = "A celebrated fruity-smoky chypre with pineapple and birch.",
+                            ImageUrl = "/images/products/23.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Aventus Eau de Parfum",
@@ -465,10 +516,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 24,
+                            Accords = "vanilla:100, fruity:80, aromatic:70, warm spicy:65, woody:55",
                             Brand = "Parfums de Marly",
                             CategoryId = 4,
                             ColorHex = "#6C5B7B",
                             Description = "A warm, spicy apple-lavender fragrance with vanilla and cardamom.",
+                            ImageUrl = "/images/products/24.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Layton Eau de Parfum",
@@ -479,10 +532,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 25,
+                            Accords = "sweet:100, vanilla:90, white floral:75, citrus:55, musky:50",
                             Brand = "Kilian Paris",
                             CategoryId = 4,
                             ColorHex = "#F2B5A0",
                             Description = "A sweet orange-blossom and marshmallow gourmand.",
+                            ImageUrl = "/images/products/25.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Love, Don't Be Shy Eau de Parfum",
@@ -493,10 +548,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 26,
-                            Brand = "Initio Parfums Privés",
+                            Accords = "oud:100, warm spicy:85, woody:75, aromatic:55, smoky:45",
+                            Brand = "Initio Parfums PrivÃ©s",
                             CategoryId = 4,
                             ColorHex = "#5E2129",
                             Description = "A powerful oud with saffron, nutmeg and lavender.",
+                            ImageUrl = "/images/products/26.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Oud for Greatness Eau de Parfum",
@@ -507,10 +564,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 27,
+                            Accords = "fresh spicy:100, amber:75, citrus:70, aromatic:60, warm spicy:50, woody:45",
                             Brand = "Dior",
                             CategoryId = 5,
                             ColorHex = "#34567F",
                             Description = "Sauvage EDT 100 ml with a 10 ml travel spray and a 75 ml shower gel.",
+                            ImageUrl = "/images/products/1.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Sauvage Eau de Toilette Gift Set",
@@ -521,10 +580,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 28,
-                            Brand = "Lancôme",
+                            Accords = "sweet:100, vanilla:90, powdery:70, fruity:60, floral:50",
+                            Brand = "LancÃ´me",
                             CategoryId = 5,
                             ColorHex = "#E0A3B5",
                             Description = "La Vie Est Belle EDP 50 ml with a 10 ml travel spray and a 50 ml body lotion.",
+                            ImageUrl = "/images/products/10.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "La Vie Est Belle Gift Set",
@@ -535,10 +596,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 29,
+                            Accords = "vanilla:100, fresh:80, aromatic:70, green:60, sweet:55, fruity:50",
                             Brand = "Versace",
                             CategoryId = 5,
                             ColorHex = "#26B5A8",
                             Description = "Eros EDT 100 ml with a 10 ml travel spray and a 150 ml shower gel.",
+                            ImageUrl = "/images/products/4.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Eros Eau de Toilette Gift Set",
@@ -549,10 +612,12 @@ namespace PerfumeShop.Migrations
                         new
                         {
                             Id = 30,
+                            Accords = "fresh:80, woody:75, sweet:65, floral:60, warm spicy:55",
                             Brand = "Maison Margiela",
                             CategoryId = 5,
                             ColorHex = "#B7A58C",
                             Description = "Ten 2 ml minis to try the Replica collection before choosing a full bottle.",
+                            ImageUrl = "/images/products/20.png",
                             IsDeleted = false,
                             IsHidden = false,
                             Name = "Replica Discovery Set",
