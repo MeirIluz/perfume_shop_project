@@ -43,20 +43,19 @@
                                 <a asp-action="Details" asp-route-id="@p.Id" class="card-link-area">
                                     <div class="bottle-stage">
                                         <partial name="_Bottle" model="p" />
-                                        @* Scent icons that fly out around the bottle on hover, bigger = stronger *@
+                                        @* Scent icons fly out around the bottle on hover (bigger = stronger), then slowly circle it after 2 seconds *@
                                         @{ var acc = p.AccordList.Take(6).ToList(); }
                                         <div class="orbit" aria-hidden="true">
                                             @for (int i = 0; i < acc.Count; i++)
                                             {
                                                 <span style="--a:@((i * 2 + 1) * 180 / acc.Count - 90)deg;--s:@((0.9 + acc[i].Strength / 100.0).ToString(System.Globalization.CultureInfo.InvariantCulture));--d:@(i * 50)ms"
-                                                      title="@acc[i].Name">@PerfumeShop.Models.AccordStyle.Icon(acc[i].Name)</span>
+                                                      title="@acc[i].Name"><i>@PerfumeShop.Models.AccordStyle.Icon(acc[i].Name)</i></span>
                                             }
                                         </div>
                                     </div>
                                     <div class="brand">@p.Brand</div>
                                     <h3 class="name">@p.Name</h3>
                                 </a>
-                                <div class="accord-pop"><div class="accord-title">Main accords</div><partial name="_Accords" model="p" /></div>
                                 <div class="meta">
                                     <span class="badge cat-badge">@p.Category?.Name</span>
                                     <partial name="_Price" model="p" />

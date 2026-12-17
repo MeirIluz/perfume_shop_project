@@ -135,19 +135,13 @@ body.perfume-hover::before { opacity: 1; }
   transform: translate(-50%, -50%) rotate(var(--a)) translate(84px) rotate(calc(-1 * var(--a))) scale(1);
 }
 
-/* Accord bars popup: covers the name area on hover, leaves the buttons usable */
-.accord-pop {
-  position: absolute; left: .75rem; right: .75rem; bottom: 4.4rem;
-  padding: .6rem .7rem;
-  border-radius: 12px;
-  background: rgba(255,255,255,.94);
-  box-shadow: 0 8px 22px rgba(0,0,0,.12);
-  opacity: 0; transform: translateY(10px); pointer-events: none;
-  transition: opacity .3s, transform .3s;
-  z-index: 2;
-}
-.perfume-card:hover .accord-pop { opacity: 1; transform: none; }
-.accord-title { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #8a7f74; margin-bottom: .35rem; }
+/* After 2 seconds of hovering, the whole ring of icons slowly circles the bottle.
+   Each icon (<i>) turns the opposite way at the same speed, so it stays upright. */
+.orbit { transform-origin: 50% 45%; }
+.orbit i { display: inline-block; font-style: normal; }
+.perfume-card:hover .orbit { animation: orbit-spin 16s linear 2s infinite; }
+.perfume-card:hover .orbit i { animation: orbit-spin 16s linear 2s infinite reverse; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
 
 .accords { display: flex; flex-direction: column; gap: 4px; }
 .accord-bar {
