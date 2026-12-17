@@ -10,7 +10,8 @@
 <section class="detail" style="--pc:@Model.ColorHex">
     <div class="row g-5 align-items-start">
         <div class="col-md-5">
-            <div class="detail-visual reveal">
+            @* no .reveal here: the bottle must be visible right away so the page transition can morph into it *@
+            <div class="detail-visual">
                 <partial name="_Bottle" model="Model" />
                 <div class="floor-shadow"></div>
                 @* Mirror image under the bottle (only for real photos) *@

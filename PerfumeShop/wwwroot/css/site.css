@@ -342,17 +342,15 @@ body.perfume-hover::before { opacity: 1; }
 .detail-accords .accord-bar span, .detail-accords .accord-bar .pct { line-height: 26px; }
 .detail-accords .accord-bar::before { animation: grow .8s ease-out; }
 
-/* ---------- Mist layer (cursor trail + add-to-cart spray), drawn by site.js ---------- */
-.mist-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+/* ---------- Cart icon + flying mini bottle (Add to Cart) ---------- */
 .cart-link { position: relative; font-size: 1.25rem; text-decoration: none; margin-right: .75rem; display: inline-block; }
 .cart-link.bump { animation: cart-bump .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes cart-bump { 40% { transform: scale(1.35) rotate(-8deg); } }
+.fly-bottle { position: fixed; z-index: 100; margin: 0; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(0,0,0,.35)); }
 
-/* ---------- Page transition ---------- */
-.page-wipe { position: fixed; inset: 0; z-index: 100; pointer-events: none; transition: clip-path .45s cubic-bezier(.6,0,.4,1); }
-/* the next page starts fully covered in the perfume's color (set in <head>), then fades it away */
-html.wiping body::after {
-  content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none;
-  background: var(--wipe); opacity: 1; transition: opacity .7s ease;
-}
-html.wipe-out body::after { opacity: 0; }
+/* ---------- Page transition (View Transitions): the opened bottle morphs into the details page ---------- */
+@view-transition { navigation: auto; }
+.vt-bottle, .detail-visual > .bottle-img, .detail-visual > svg { view-transition-name: hero-bottle; }
+::view-transition-group(hero-bottle) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

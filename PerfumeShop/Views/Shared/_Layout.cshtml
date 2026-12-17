@@ -10,9 +10,6 @@
     <title>@ViewData["Title"] - PerfumeShop</title>
     <script>
         document.documentElement.classList.add("js");
-        // page transition: if the last page asked for it, start this page covered in the perfume's color
-        // (runs before anything is drawn, so there is no flash); site.js fades the cover away
-        (function () { var c = sessionStorage.getItem("wipe"); if (c) { document.documentElement.style.setProperty("--wipe", c); document.documentElement.classList.add("wiping"); } })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
