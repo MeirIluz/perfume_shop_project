@@ -28,7 +28,7 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Register() => View(new RegisterViewModel());
+    public async Task<IActionResult> Register() { await PickMuseAsync(); return View(new RegisterViewModel()); }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel vm)
@@ -36,7 +36,7 @@ public class AccountController : Controller
         var email = vm.Email.Trim().ToLowerInvariant();
         if (ModelState.IsValid && await _db.Users.AnyAsync(u => u.Email == email))
             ModelState.AddModelError(nameof(vm.Email), "An account with this email already exists. Try logging in.");
-        if (!ModelState.IsValid) return View(vm);
+        if (!ModelState.IsValid) { await PickMuseAsync(); return View(vm); }
 
         // new accounts are always customers; admins exist only from the database seed
         var user = new User { FullName = vm.FullName.Trim(), Email = email, Role = Roles.Customer };
@@ -50,12 +50,12 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl) => View(new LoginViewModel { ReturnUrl = returnUrl });
+    public async Task<IActionResult> Login(string? returnUrl) { await PickMuseAsync(); return View(new LoginViewModel { ReturnUrl = returnUrl }); }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel vm)
     {
-        if (!ModelState.IsValid) return View(vm);
+        if (!ModelState.IsValid) { await PickMuseAsync(); return View(vm); }
 
         var email = vm.Email.Trim().ToLowerInvariant();
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
@@ -63,6 +63,7 @@ public class AccountController : Controller
         if (user == null || _hasher.VerifyHashedPassword(user, user.PasswordHash, vm.Password) == PasswordVerificationResult.Failed)
         {
             ModelState.AddModelError("", "Wrong email or password.");
+            await PickMuseAsync();
             return View(vm);
         }
 
@@ -88,6 +89,13 @@ public class AccountController : Controller
     {
         Response.StatusCode = StatusCodes.Status403Forbidden;
         return View();
+    }
+
+    // The login and register pages show one perfume from the shop, a different one on each visit
+    private async Task PickMuseAsync()
+    {
+        var ids = await _db.Products.Where(p => !p.IsHidden && !p.IsDeleted && p.ImageUrl != null).Select(p => p.Id).ToListAsync();
+        if (ids.Count > 0) ViewBag.Muse = await _db.Products.FindAsync(ids[Random.Shared.Next(ids.Count)]);
     }
 
     private async Task SignInAsync(User user, bool remember)

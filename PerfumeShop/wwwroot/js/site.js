@@ -57,7 +57,6 @@ if (themeBtn) {
         const dark = document.documentElement.dataset.theme !== "dark";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         document.cookie = `theme=${dark ? "dark" : "light"}; path=/; max-age=31536000; SameSite=Lax`;
-        themeBtn.textContent = dark ? "☀️" : "🌙";
     });
 }
 

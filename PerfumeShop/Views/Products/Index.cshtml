@@ -47,10 +47,10 @@
     @* Scent chips: each one submits the form with its accord, keeping the other choices *@
     <div class="chips">
         <span class="chips-label">Filter by scent</span>
-        <button type="submit" name="accord" value="" class="chip @(string.IsNullOrEmpty(f.Accord) ? "active" : "")">✨ All</button>
+        <button type="submit" name="accord" value="" class="chip @(string.IsNullOrEmpty(f.Accord) ? "active" : "")">All</button>
         @foreach (var a in Model.AllAccords)
         {
-            <button type="submit" name="accord" value="@a" class="chip @(f.Accord == a ? "active" : "")">@PerfumeShop.Models.AccordStyle.Icon(a) @a</button>
+            <button type="submit" name="accord" value="@a" class="chip @(f.Accord == a ? "active" : "")"><i class="dot" style="--ac:@PerfumeShop.Models.AccordStyle.Color(a)"></i>@a</button>
         }
     </div>
 </form>

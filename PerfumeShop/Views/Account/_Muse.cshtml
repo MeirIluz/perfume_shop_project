@@ -1,0 +1,18 @@
+@* Left half of the login / register pages: one perfume from the shop, picked at random on every visit,
+   floating in a haze of its own color, with its main accords written underneath like a perfumer's note. *@
+@{ var m = ViewBag.Muse as PerfumeShop.Models.Product; }
+<aside class="muse" style="--mc:@(m?.ColorHex ?? "#C9A96E")">
+    <span class="haze h1"></span><span class="haze h2"></span><span class="haze h3"></span>
+    @if (m != null)
+    {
+        <a class="muse-bottle" asp-controller="Products" asp-action="Details" asp-route-id="@m.Id" tabindex="-1">
+            <img src="@m.ImageUrl" alt="@m.Name" />
+        </a>
+        <div class="muse-note">
+            <span class="eyebrow">On the counter today</span>
+            <div class="muse-name">@m.Name</div>
+            <div class="muse-brand">@m.Brand</div>
+            <div class="muse-accords">@string.Join(" · ", m.AccordList.Take(3).Select(a => a.Name))</div>
+        </div>
+    }
+</aside>

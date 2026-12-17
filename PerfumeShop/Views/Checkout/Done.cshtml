@@ -4,9 +4,9 @@
 }
 
 <div class="auth-card text-center" style="max-width:560px">
-    <div style="font-size:3rem">🎉</div>
-    <h1>Thank you for your order!</h1>
-    <p>Payment approved. Order <strong>#@Model.Id</strong> is now <span class="status status-@Model.Status">@Model.Status</span>.</p>
+    <span class="eyebrow">Payment approved</span>
+    <h1>Thank you, @(User.Identity?.Name?.Split(' ')[0]).</h1>
+    <p>We're wrapping it now. Order <strong>#@Model.Id</strong> is now <span class="status status-@Model.Status">@Model.Status</span>.</p>
     <table class="table text-start">
         @foreach (var i in Model.Items)
         {
