@@ -37,6 +37,15 @@ public class HomeController : Controller
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    // Friendly page for error status codes (404, 400, 403...) - wired up with UseStatusCodePagesWithReExecute in Program.cs.
+    // The original status code is kept, so the browser and DevTools still see e.g. 404.
+    [Route("/Home/Status/{code:int}")]
+    public IActionResult Status(int code)
+    {
+        ViewBag.Code = code;
+        return View();
+    }
+
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });

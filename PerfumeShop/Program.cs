@@ -73,6 +73,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// empty error responses (404, 400, 403...) get a readable page; JSON answers from the API keep their own body
+app.UseStatusCodePagesWithReExecute("/Home/Status/{0}");
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
