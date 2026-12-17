@@ -85,7 +85,7 @@ const heroCanvas = document.querySelector(".hero-canvas");
 if (heroCanvas) {
     const hero = heroCanvas.parentElement;
     const ctx = heroCanvas.getContext("2d");
-    const CELL = 4, DAMPING = 0.975;   // lower = waves calm down sooner
+    const CELL = 4, DAMPING = 0.982;   // lower = waves calm down sooner
     let W, H, cur, prev, img;
 
     function resize() {
@@ -118,7 +118,7 @@ if (heroCanvas) {
             const dist = Math.hypot(p.x - last.x, p.y - last.y);
             const steps = Math.min(60, Math.floor(dist));
             for (let s = 1; s <= steps; s++)
-                push(last.x + (p.x - last.x) * s / steps, last.y + (p.y - last.y) * s / steps, 0.38);
+                push(last.x + (p.x - last.x) * s / steps, last.y + (p.y - last.y) * s / steps, 0.55);
             if (steps === 0) return;   // moved less than one cell: keep the old start point, wait for more movement
         }
         last = p;
@@ -150,7 +150,7 @@ if (heroCanvas) {
                 const i = y * W + x;
                 // soft cap (tanh) so the water can never slosh higher than a gentle wave
                 const v = cur[i] * 0.8 + (cur[i - 1] + cur[i + 1] + cur[i - W] + cur[i + W]) * 0.05;
-                cur[i] = 3 * Math.tanh(v / 3);
+                cur[i] = 4 * Math.tanh(v / 4);
             }
     }
 
@@ -167,12 +167,18 @@ if (heroCanvas) {
         for (let y = 0; y < H; y++)
             for (let x = 0; x < W; x++) {
                 const i = y * W + x;
-                // slope of the water = light hitting it; a slow swell gives the calm water some depth
-                const slope = x > 0 && x < W - 1 && y > 0 && y < H - 1 ? (cur[i - 1] - cur[i + 1]) + (cur[i - W] - cur[i + W]) * 0.6 : 0;
-                const swell = Math.sin(x * 0.035 + t * 0.4) * Math.sin(y * 0.05 - t * 0.3) * 0.12;
-                const c = pick(0.45 + swell + slope * 0.45);
+                // Lighting like real water, with the light coming from the top-left:
+                // - slope facing the light = brighter, facing away = darker (diffuse)
+                // - where the slope faces the light almost exactly, a white glint appears (specular), like sun on waves
+                // - the water is a bit darker in the trough and lighter on the crest (depth)
+                const inside = x > 0 && x < W - 1 && y > 0 && y < H - 1;
+                const sx = inside ? cur[i - 1] - cur[i + 1] : 0, sy = inside ? cur[i - W] - cur[i + W] : 0;
+                const light = sx * 0.7 + sy * 0.5;
+                const swell = Math.sin(x * 0.03 + t * 0.4) * Math.sin(y * 0.045 - t * 0.3) * 0.12;
+                const c = pick(0.45 + swell + light * 0.4 + cur[i] * 0.03);
+                const glint = light > 0.6 ? Math.min(1, (light - 0.6) * 0.9) ** 2 : 0;
                 const o = i * 4;
-                d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+                d[o] = c[0] + (255 - c[0]) * glint; d[o + 1] = c[1] + (255 - c[1]) * glint; d[o + 2] = c[2] + (255 - c[2]) * glint; d[o + 3] = 255;
             }
         ctx.putImageData(img, 0, 0);
         if (visible && !still) requestAnimationFrame(frame);
@@ -200,7 +206,14 @@ if (heroCanvas) {
             if (cols.length < 20) return null;
             const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
             cols.sort((a, b) => lum(a) - lum(b));
-            return [0.08, 0.3, 0.55, 0.78, 0.95].map(q => cols[Math.floor(q * (cols.length - 1))]);
+            // Keep each color's hue but set its brightness to a fixed ladder, so very dark bottles
+            // (e.g. Bleu de Chanel, almost black) still give water you can see waves on
+            const targets = [22, 42, 66, 100, 160];
+            return [0.08, 0.3, 0.55, 0.78, 0.95].map((q, k) => {
+                const c = cols[Math.floor(q * (cols.length - 1))], f = targets[k] / Math.max(12, lum(c));
+                const g = lum(c) * f;   // then make it a bit more colorful (further from gray)
+                return c.map(v => Math.max(0, Math.min(255, g + (v * f - g) * 1.4)));
+            });
         } catch { return null; }
     }
     function shadesOf(hex) {
