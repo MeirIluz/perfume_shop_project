@@ -110,7 +110,7 @@ body { padding-top: 84px; }
 }
 /* "Sea waves": site.js paints flowing color waves on this canvas, in the perfume of the day's colors,
    and makes them ripple out from the mouse */
-.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.hero-canvas { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); z-index: 0; filter: blur(5px); } /* blur = soft water; the extra 12px hides the blurred edge */
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.4), rgba(0,0,0,0) 70%); z-index: 0; pointer-events: none; }
 .hero > :not(canvas) { position: relative; z-index: 1; }
 @keyframes hero-drift { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
