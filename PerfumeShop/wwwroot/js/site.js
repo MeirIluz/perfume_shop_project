@@ -85,7 +85,7 @@ const heroCanvas = document.querySelector(".hero-canvas");
 if (heroCanvas) {
     const hero = heroCanvas.parentElement;
     const ctx = heroCanvas.getContext("2d");
-    const CELL = 5, DAMPING = 0.975;   // lower = waves calm down sooner
+    const CELL = 4, DAMPING = 0.975;   // lower = waves calm down sooner
     let W, H, cur, prev, img;
 
     function resize() {
@@ -112,11 +112,14 @@ if (heroCanvas) {
         const r = hero.getBoundingClientRect();
         const p = { x: (e.clientX - r.left + 12) * W / (r.width + 24), y: (e.clientY - r.top + 12) * H / (r.height + 24) }; // canvas sticks out 12px on each side (see CSS)
         if (last) {
+            // Push the same small amount for every cell of path travelled. So the energy depends on the
+            // distance, not on how many mouse events fired: a slow drag adds almost nothing (no deep hole
+            // under a resting cursor) and a fast swipe can't flood the whole banner.
             const dist = Math.hypot(p.x - last.x, p.y - last.y);
-            const strength = Math.min(1.4, 0.35 + dist * 0.12);   // faster move = slightly bigger wake, but always soft
-            const steps = Math.max(1, Math.ceil(dist));
+            const steps = Math.min(60, Math.floor(dist));
             for (let s = 1; s <= steps; s++)
-                push(last.x + (p.x - last.x) * s / steps, last.y + (p.y - last.y) * s / steps, strength);
+                push(last.x + (p.x - last.x) * s / steps, last.y + (p.y - last.y) * s / steps, 0.38);
+            if (steps === 0) return;   // moved less than one cell: keep the old start point, wait for more movement
         }
         last = p;
     });
@@ -125,11 +128,11 @@ if (heroCanvas) {
     function push(x, y, amount) {
         const cx = Math.round(x), cy = Math.round(y);
         // soft round "finger" (bell-shaped), so it makes long gentle waves instead of sharp little rings
-        for (let dy = -4; dy <= 4; dy++)
-            for (let dx = -4; dx <= 4; dx++) {
+        for (let dy = -3; dy <= 3; dy++)
+            for (let dx = -3; dx <= 3; dx++) {
                 const px = cx + dx, py = cy + dy;
                 if (px < 1 || py < 1 || px >= W - 1 || py >= H - 1) continue;
-                cur[py * W + px] -= amount * Math.exp(-(dx * dx + dy * dy) / 6);
+                cur[py * W + px] -= amount * Math.exp(-(dx * dx + dy * dy) / 3);
             }
     }
 
@@ -145,7 +148,9 @@ if (heroCanvas) {
         for (let y = 1; y < H - 1; y++)
             for (let x = 1; x < W - 1; x++) {
                 const i = y * W + x;
-                cur[i] = cur[i] * 0.6 + (cur[i - 1] + cur[i + 1] + cur[i - W] + cur[i + W]) * 0.1;
+                // soft cap (tanh) so the water can never slosh higher than a gentle wave
+                const v = cur[i] * 0.8 + (cur[i - 1] + cur[i + 1] + cur[i - W] + cur[i + W]) * 0.05;
+                cur[i] = 3 * Math.tanh(v / 3);
             }
     }
 
@@ -165,7 +170,7 @@ if (heroCanvas) {
                 // slope of the water = light hitting it; a slow swell gives the calm water some depth
                 const slope = x > 0 && x < W - 1 && y > 0 && y < H - 1 ? (cur[i - 1] - cur[i + 1]) + (cur[i - W] - cur[i + W]) * 0.6 : 0;
                 const swell = Math.sin(x * 0.035 + t * 0.4) * Math.sin(y * 0.05 - t * 0.3) * 0.12;
-                const c = pick(0.45 + swell + slope * 0.3);
+                const c = pick(0.45 + swell + slope * 0.45);
                 const o = i * 4;
                 d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
             }
