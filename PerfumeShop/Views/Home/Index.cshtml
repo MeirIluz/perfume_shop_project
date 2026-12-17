@@ -20,8 +20,9 @@
         <a class="featured" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Featured.Id">
             <span class="tag">Perfume of the day</span>
             <div class="feat-stage">
-                <partial name="_Bottle" model="Model.Featured" />
-                <div class="floor-shadow feat-shadow"></div>
+                @* site.js moves .feat-bob with the waves under it, and draws a wavy mirror image on .feat-reflect *@
+                <div class="feat-bob"><partial name="_Bottle" model="Model.Featured" /></div>
+                <canvas class="feat-reflect" aria-hidden="true"></canvas>
             </div>
             <div class="fname">@Model.Featured.Brand · @Model.Featured.Name</div>
         </a>

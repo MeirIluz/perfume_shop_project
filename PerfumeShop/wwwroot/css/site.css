@@ -122,19 +122,19 @@ body { padding-top: 84px; }
 /* Perfume of the day: label, bottle and name stacked on one center line */
 .featured { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: #fff; }
 .featured:hover { color: #fff; }
-.feat-stage { position: relative; width: 320px; height: 300px; display: grid; place-items: center; }
+.feat-stage { position: relative; width: 320px; display: flex; flex-direction: column; align-items: center; }
+/* the bottle floats on the water: site.js sets its height and tilt from the waves under it */
+.feat-bob { position: relative; z-index: 2; transform-origin: 50% 90%; will-change: transform; }
+/* wavy mirror image of the bottle on the water, drawn by site.js */
+.feat-reflect { width: 200px; height: 110px; margin-top: -4px; pointer-events: none; }
 .featured .bottle-img, .featured svg {
   height: 250px; width: auto; margin: 0; position: relative; z-index: 2;
   filter: drop-shadow(0 25px 30px rgba(0,0,0,.35));
-  animation: float 6s ease-in-out infinite;
 }
-.feat-stage .feat-shadow { position: absolute; bottom: 12px; left: 50%; width: 140px; margin: 0 0 0 -70px; z-index: 1; animation: shadow-breathe 6s ease-in-out infinite; }
-@keyframes shadow-breathe { 50% { transform: scaleX(.8); opacity: .6; } }
-@keyframes float { 50% { transform: translateY(-12px) rotate(-2deg); } }
 .featured .tag { display: inline-block; margin-bottom: .6rem; padding: .25rem .8rem; border-radius: 999px; background: rgba(255,255,255,.2); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
 .featured .fname { font-family: "Playfair Display", serif; font-size: 1.3rem; margin-top: .8rem; }
 /* people who turn off animations in their system settings get a still banner */
-@media (prefers-reduced-motion: reduce) { .hero, .featured .bottle-img, .feat-shadow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
 @media (max-width: 768px) { .hero { grid-template-columns: 1fr; padding: 3rem 1.5rem; } .hero-title { font-size: 2.3rem; } }
 
 /* ---------- Gallery: color flow ----------
@@ -341,3 +341,18 @@ body.perfume-hover::before { opacity: 1; }
 .detail-accords .accord-bar { height: 26px; font-size: .85rem; }
 .detail-accords .accord-bar span, .detail-accords .accord-bar .pct { line-height: 26px; }
 .detail-accords .accord-bar::before { animation: grow .8s ease-out; }
+
+/* ---------- Mist layer (cursor trail + add-to-cart spray), drawn by site.js ---------- */
+.mist-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.cart-link { position: relative; font-size: 1.25rem; text-decoration: none; margin-right: .75rem; display: inline-block; }
+.cart-link.bump { animation: cart-bump .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes cart-bump { 40% { transform: scale(1.35) rotate(-8deg); } }
+
+/* ---------- Page transition ---------- */
+.page-wipe { position: fixed; inset: 0; z-index: 100; pointer-events: none; transition: clip-path .45s cubic-bezier(.6,0,.4,1); }
+/* the next page starts fully covered in the perfume's color (set in <head>), then fades it away */
+html.wiping body::after {
+  content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  background: var(--wipe); opacity: 1; transition: opacity .7s ease;
+}
+html.wipe-out body::after { opacity: 0; }

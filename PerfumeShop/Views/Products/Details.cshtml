@@ -50,7 +50,7 @@
             @if (Model.InStock)
             {
                 <p class="stock in">In stock: @Model.Stock units</p>
-                <button class="btn btn-shop" disabled>Add to Cart</button>
+                <button class="btn btn-shop js-add-to-cart" type="button">Add to Cart</button>
                 <button class="btn btn-shop-outline" disabled>Buy Now</button>
             }
             else

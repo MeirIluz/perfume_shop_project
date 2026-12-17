@@ -8,7 +8,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - PerfumeShop</title>
-    <script>document.documentElement.classList.add("js");</script>
+    <script>
+        document.documentElement.classList.add("js");
+        // page transition: if the last page asked for it, start this page covered in the perfume's color
+        // (runs before anything is drawn, so there is no flash); site.js fades the cover away
+        (function () { var c = sessionStorage.getItem("wipe"); if (c) { document.documentElement.style.setProperty("--wipe", c); document.documentElement.classList.add("wiping"); } })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -28,6 +33,8 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Perfumes</a></li>
                     </ul>
+                    @* cart icon: the add-to-cart spray flies into it; it will link to the cart page once that exists *@
+                    <span id="cart-icon" class="cart-link" title="Cart (coming soon)" aria-label="Cart">🛍️</span>
                     <button id="theme-toggle" class="theme-toggle" type="button"
                             aria-label="Switch light/dark mode" title="Switch light/dark mode">
                         @(theme == "dark" ? "☀️" : "🌙")

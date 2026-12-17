@@ -181,9 +181,56 @@ if (heroCanvas) {
                 d[o] = c[0] + (255 - c[0]) * glint; d[o + 1] = c[1] + (255 - c[1]) * glint; d[o + 2] = c[2] + (255 - c[2]) * glint; d[o + 3] = 255;
             }
         ctx.putImageData(img, 0, 0);
+        floatBottle(t);
         if (visible && !still) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+
+    // ---- 1. The bottle floats: read the water height under its left and right side ----
+    // The average height lifts/sinks it, the difference between the sides tilts it.
+    // It follows with easing (0.08 per frame) so it rocks like something with weight, not jitter.
+    const bob = hero.querySelector(".feat-bob"), refl = hero.querySelector(".feat-reflect");
+    const rctx = refl && refl.getContext("2d");
+    const bobState = { y: 0, tilt: 0 };
+    let r = null;   // hero position, measured once per frame
+    function heightAt(px, py) {   // px/py in screen pixels relative to the hero -> water height there
+        const x = Math.round((px + 12) * W / (r.width + 24)), y = Math.round((py + 12) * H / (r.height + 24));
+        return x > 0 && y > 0 && x < W - 1 && y < H - 1 ? cur[y * W + x] : 0;
+    }
+    function floatBottle(t) {
+        if (!bob) return;
+        const hr = r = hero.getBoundingClientRect(), br = bob.getBoundingClientRect(), rr = refl && refl.getBoundingClientRect();
+        const baseY = br.bottom - hr.top - 15, left = br.left - hr.left + br.width * 0.25, right = br.left - hr.left + br.width * 0.75;
+        const hL = heightAt(left, baseY), hR = heightAt(right, baseY);
+        bobState.y += (Math.max(-14, Math.min(14, (hL + hR) * 6)) - bobState.y) * 0.08;          // pushed-down water (negative) -> bottle dips
+        bobState.tilt += (Math.max(-10, Math.min(10, (hR - hL) * 9)) - bobState.tilt) * 0.08;   // capped: rocks, never tips over
+        const idle = Math.sin(t * 1.1) * 3;                             // gentle floating even on calm water
+        bob.style.transform = `translateY(${(-bobState.y + idle).toFixed(2)}px) rotate(${bobState.tilt.toFixed(2)}deg)`;
+        drawReflection(t, idle - bobState.y, hr, rr);
+    }
+
+    // ---- 3. Reflection: the photo drawn upside down, one thin row at a time. Each row is shifted
+    // sideways by a sine wave plus the water slope at that spot, so the mirror image wobbles like on water.
+    function drawReflection(t, lift, hr, rr) {
+        if (!rctx || !photo || !photo.complete || !photo.naturalWidth) return;
+        const w = refl.width = refl.clientWidth, h = refl.height = refl.clientHeight;
+        const pw = photo.clientWidth, ph = photo.clientHeight, x0 = (w - pw) / 2;
+        const sx = photo.naturalWidth / pw, sy = photo.naturalHeight / ph;
+        rctx.clearRect(0, 0, w, h);
+        for (let row = 0; row < h; row += 2) {
+            const srcRow = ph - 1 - row + lift;                        // read the bottle from its base upward
+            if (srcRow < 0 || srcRow >= ph) continue;
+            const slope = heightAt(rr.left - hr.left + w / 2, rr.top - hr.top + row) * 1.5;
+            const wobble = Math.sin(row * 0.22 - t * 2.6) * (1 + row * 0.06) + slope;
+            rctx.drawImage(photo, 0, srcRow * sy, photo.naturalWidth, 2 * sy, x0 + wobble, row, pw, 2);
+        }
+        // fade it out downward, and keep it faint like a real reflection
+        rctx.globalCompositeOperation = "destination-in";
+        const g = rctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "rgba(0,0,0,.45)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        rctx.fillStyle = g; rctx.fillRect(0, 0, w, h);
+        rctx.globalCompositeOperation = "source-over";
+    }
 
     // smooth blend along the palette (dark -> light), p from 0 to 1
     function pick(p) {
@@ -221,3 +268,127 @@ if (heroCanvas) {
         return [0.35, 0.65, 1, 1.25, 1.6].map(k => base.map(v => Math.min(255, v * k)));
     }
 }
+// =====================================================================
+// 4 + 5. Mist layer: one transparent canvas over the whole page (clicks pass through it).
+// Soft round "puffs" are drawn on it: a trail behind the mouse (4) and the add-to-cart spray (5).
+// The loop only runs while there are puffs to draw.
+// =====================================================================
+const mist = (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+    const cv = document.createElement("canvas");
+    cv.className = "mist-layer"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    const g = cv.getContext("2d");
+    const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+    size(); addEventListener("resize", size);
+    const puffs = [];
+    let running = false;
+
+    function add(p) {
+        puffs.push(Object.assign({ vx: 0, vy: 0, age: 0, life: 900, r: 14, grow: 30, alpha: .22 }, p));
+        if (puffs.length > 260) puffs.shift();
+        if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
+    }
+    let last = 0;
+    function loop(now) {
+        const dt = Math.min(50, now - last); last = now;
+        g.clearRect(0, 0, cv.width, cv.height);
+        for (let i = puffs.length - 1; i >= 0; i--) {
+            const p = puffs[i];
+            p.age += dt;
+            if (p.target) {                         // spray puff flying to the cart: steer toward it
+                const t = p.target.getBoundingClientRect(), tx = t.left + t.width / 2, ty = t.top + t.height / 2;
+                if (p.age > p.wait) { p.vx += (tx - p.x) * 0.0009 * dt; p.vy += (ty - p.y) * 0.0009 * dt; p.vx *= 0.9; p.vy *= 0.9; }
+                if (Math.hypot(tx - p.x, ty - p.y) < 14 && p.age > p.wait) { p.onArrive && p.onArrive(); puffs.splice(i, 1); continue; }
+            }
+            p.x += p.vx * dt / 16; p.y += p.vy * dt / 16;
+            if (!p.target) { p.vy -= 0.004 * dt; p.vx *= 0.98; }   // trail mist drifts up slowly, like spray
+            const k = p.age / p.life;
+            if (k >= 1) { puffs.splice(i, 1); continue; }
+            const r = p.r + p.grow * k, a = p.alpha * (1 - k);
+            const grd = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+            grd.addColorStop(0, hexA(p.color, a)); grd.addColorStop(1, hexA(p.color, 0));
+            g.fillStyle = grd; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
+        }
+        if (puffs.length) requestAnimationFrame(loop); else { running = false; g.clearRect(0, 0, cv.width, cv.height); }
+    }
+    function hexA(hex, a) {
+        const n = parseInt(hex.replace("#", ""), 16);
+        return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+    }
+    return { add };
+})();
+
+// Which perfume color is under the mouse? A card's data-color, the details page's color, the hero's, or gold.
+function perfumeColorAt(el) {
+    const card = el && el.closest && el.closest("[data-color]");
+    if (card) return card.dataset.color;
+    const holder = el && el.closest && el.closest(".detail, .hero");
+    const c = holder && getComputedStyle(holder).getPropertyValue(holder.classList.contains("hero") ? "--fc" : "--pc").trim();
+    return c && c.startsWith("#") ? c : "#c9a96e";
+}
+
+// 4. Mist cursor: a puff every ~10px the mouse travels (not on touch screens)
+if (mist && matchMedia("(pointer: fine)").matches) {
+    let lx = -99, ly = -99;
+    addEventListener("mousemove", e => {
+        if (Math.hypot(e.clientX - lx, e.clientY - ly) < 10) return;
+        lx = e.clientX; ly = e.clientY;
+        mist.add({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * .6, vy: -.2, color: perfumeColorAt(e.target), r: 6, grow: 22, life: 800, alpha: .25 });
+    }, { passive: true });
+}
+
+// 5. Add to Cart spray: a burst of mist out of the bottle's top, which then flies into the cart icon.
+// shortcut: the cart is not built yet, so the button only plays the effect; when the cart exists,
+// keep this and also send the product to the server.
+document.addEventListener("click", e => {
+    const btn = e.target.closest(".js-add-to-cart");
+    if (!btn) return;
+    const holder = btn.closest(".perfume-card, .detail");
+    const bottle = holder && holder.querySelector(".bottle-img, svg");
+    const cart = document.getElementById("cart-icon");
+    if (!bottle || !cart) return;
+    const color = perfumeColorAt(holder), b = bottle.getBoundingClientRect();
+    const nx = b.left + b.width / 2, ny = b.top + b.height * 0.12;     // the nozzle
+    let arrived = 0;
+    for (let i = 0; i < 34; i++) {
+        const ang = -Math.PI / 2 + (Math.random() - .5) * 1.6, sp = 2 + Math.random() * 4;
+        mist && mist.add({
+            x: nx, y: ny, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, color, r: 5, grow: 10, life: 4000, alpha: .45,
+            target: cart, wait: 250 + Math.random() * 250,
+            onArrive: () => { if (++arrived === 1) { cart.classList.remove("bump"); void cart.offsetWidth; cart.classList.add("bump"); } }
+        });
+    }
+    if (!mist) { cart.classList.remove("bump"); void cart.offsetWidth; cart.classList.add("bump"); }
+});
+
+// =====================================================================
+// 7. Page transition: opening a perfume grows a circle of its color from the click point to fill
+// the screen, then the next page starts covered in that same color and dissolves into view
+// (the color is passed along in sessionStorage; see the small script in _Layout's <head>).
+// =====================================================================
+document.addEventListener("click", e => {
+    const a = e.target.closest('a[href*="/Products/Details/"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    const color = perfumeColorAt(a);
+    const wipe = document.createElement("div");
+    wipe.className = "page-wipe";
+    wipe.style.background = color;
+    wipe.style.clipPath = `circle(0px at ${e.clientX}px ${e.clientY}px)`;
+    document.body.appendChild(wipe);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        wipe.style.clipPath = `circle(150vmax at ${e.clientX}px ${e.clientY}px)`;
+    }));
+    sessionStorage.setItem("wipe", color);
+    setTimeout(() => location.href = a.href, 420);
+});
+// arriving page: fade the color cover away
+if (document.documentElement.classList.contains("wiping")) {
+    sessionStorage.removeItem("wipe");
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("wipe-out")));
+    setTimeout(() => document.documentElement.classList.remove("wiping", "wipe-out"), 900);
+}
+// coming back with the browser's Back button can restore the old page with the circle still on it
+addEventListener("pageshow", e => { if (e.persisted) document.querySelectorAll(".page-wipe").forEach(w => w.remove()); });
