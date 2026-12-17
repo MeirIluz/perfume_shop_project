@@ -1,0 +1,11 @@
+@model PerfumeShop.Models.Product
+@{ var now = DateTime.Now; }
+@if (Model.IsDiscountActive(now))
+{
+    <span class="price-old">$@Model.Price.ToString("0.00")</span>
+    <span class="price-sale">$@Model.CurrentPrice(now).ToString("0.00")</span>
+}
+else
+{
+    <span class="price">$@Model.Price.ToString("0.00")</span>
+}

@@ -1,7 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using PerfumeShop.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// EF Core: one ShopDbContext per request, connected to SQL Server Express
+builder.Services.AddDbContext<ShopDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("ShopDb")));
 
 var app = builder.Build();
 

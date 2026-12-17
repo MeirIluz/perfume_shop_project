@@ -1,8 +1,10 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model int
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <h1>Find your signature scent</h1>
+    <p class="lead">Explore <strong>@Model</strong> perfumes from the world's best fragrance houses.</p>
+    <a class="btn btn-dark btn-lg" asp-controller="Products" asp-action="Index">Browse perfumes</a>
+</section>

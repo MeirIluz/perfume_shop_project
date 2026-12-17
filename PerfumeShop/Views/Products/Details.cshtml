@@ -1,0 +1,44 @@
+@model PerfumeShop.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="detail" style="--pc:@Model.ColorHex">
+    <div class="row g-5 align-items-start">
+        <div class="col-md-5">
+            <div class="detail-visual">
+                <partial name="_Bottle" model="Model" />
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="brand">@Model.Brand</div>
+            <h1 class="detail-name">@Model.Name</h1>
+            <span class="badge cat-badge">@Model.Category?.Name</span>
+            <div class="detail-price my-3"><partial name="_Price" model="Model" /></div>
+
+            <p>@Model.Description</p>
+
+            <h2 class="h5 mt-4">Specifications</h2>
+            <ul class="spec-list">
+                @foreach (var part in Model.Specifications.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    var kv = part.Split(':', 2, StringSplitOptions.TrimEntries);
+                    <li>@if (kv.Length == 2) { <strong>@kv[0]:</strong> @kv[1] } else { @part }</li>
+                }
+            </ul>
+
+            @if (Model.InStock)
+            {
+                <p class="stock in">In stock: @Model.Stock units</p>
+                <button class="btn btn-dark" disabled>Add to Cart</button>
+                <button class="btn btn-outline-dark" disabled>Buy Now</button>
+            }
+            else
+            {
+                <p class="stock out">Out of Stock</p>
+            }
+
+            <div class="mt-4"><a asp-action="Index">&larr; Back to all perfumes</a></div>
+        </div>
+    </div>
+</section>

@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PerfumeShop.Data;
 using PerfumeShop.Models;
 
 namespace PerfumeShop.Controllers;
@@ -7,15 +9,19 @@ namespace PerfumeShop.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly ShopDbContext _db;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(ILogger<HomeController> logger, ShopDbContext db)
     {
         _logger = logger;
+        _db = db;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        // Live count from the database: changes when products are added, hidden or removed
+        int count = await _db.Products.CountAsync(p => !p.IsHidden && !p.IsDeleted);
+        return View(count);
     }
 
     public IActionResult Privacy()

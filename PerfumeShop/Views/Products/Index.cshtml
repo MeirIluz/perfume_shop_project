@@ -1,0 +1,53 @@
+@model PerfumeShop.ViewModels.GalleryViewModel
+@{
+    ViewData["Title"] = "Perfumes";
+}
+
+<div class="gallery-head">
+    <h1>Our Perfumes</h1>
+    <p class="text-muted">@Model.Products.Count fragrances in the collection</p>
+</div>
+
+@if (Model.Products.Count == 0)
+{
+    <p class="alert alert-info">No perfumes are available right now.</p>
+}
+
+@* Every row of 4 perfumes paints its own band from their 4 colors; the bands fade into each other. *@
+@foreach (var row in Model.Rows)
+{
+    var c = PerfumeShop.ViewModels.GalleryViewModel.RowColors(row);
+    <section class="flow-row" style="--c1:@c[0];--c2:@c[1];--c3:@c[2];--c4:@c[3]">
+        <div class="row g-4">
+            @foreach (var p in row)
+            {
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="perfume-card" style="--pc:@p.ColorHex">
+                        <a asp-action="Details" asp-route-id="@p.Id" class="card-link-area">
+                            <partial name="_Bottle" model="p" />
+                            <div class="brand">@p.Brand</div>
+                            <h2 class="name">@p.Name</h2>
+                        </a>
+                        <div class="meta">
+                            <span class="badge cat-badge">@p.Category?.Name</span>
+                            <partial name="_Price" model="p" />
+                        </div>
+                        @if (p.InStock)
+                        {
+                            <div class="stock in">In stock</div>
+                            @* Buttons start working when the cart is built *@
+                            <div class="actions">
+                                <button class="btn btn-dark btn-sm" disabled>Add to Cart</button>
+                                <button class="btn btn-outline-dark btn-sm" disabled>Buy Now</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="stock out">Out of Stock</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

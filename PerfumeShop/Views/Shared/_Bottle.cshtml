@@ -1,0 +1,24 @@
+@model PerfumeShop.Models.Product
+@* Product picture. Until real photos are added, draw a bottle in the perfume's own color. *@
+@if (!string.IsNullOrEmpty(Model.ImageUrl))
+{
+    <img src="@Model.ImageUrl" alt="@Model.Name" class="bottle-img" />
+}
+else
+{
+    <svg class="bottle-img" viewBox="0 0 120 160" role="img" aria-label="@Model.Name (placeholder image)">
+        <rect x="48" y="8" width="24" height="22" rx="4" fill="#2b2b2b" />
+        <rect x="42" y="28" width="36" height="10" rx="3" fill="#c9a96e" />
+        <rect x="18" y="38" width="84" height="112" rx="18" fill="@Model.ColorHex" />
+        <rect x="18" y="38" width="84" height="112" rx="18" fill="url(#shine)" />
+        <rect x="34" y="80" width="52" height="30" rx="4" fill="rgba(255,255,255,.78)" />
+        <text x="60" y="99" text-anchor="middle" font-size="10" font-family="Georgia, serif" fill="#333">@Model.Brand.Split(' ')[0]</text>
+        <defs>
+            <linearGradient id="shine" x1="0" x2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".35" />
+                <stop offset=".35" stop-color="#fff" stop-opacity="0" />
+                <stop offset="1" stop-color="#000" stop-opacity=".15" />
+            </linearGradient>
+        </defs>
+    </svg>
+}

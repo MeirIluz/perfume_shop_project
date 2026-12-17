@@ -1,22 +1,92 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
+﻿html { font-size: 14px; position: relative; min-height: 100%; }
+@media (min-width: 768px) { html { font-size: 16px; } }
 
 body {
   margin-bottom: 60px;
+  background: #faf8f5;
+  color: #2a2623;
+  font-family: "Segoe UI", system-ui, sans-serif;
 }
+h1, h2, .navbar-brand, .detail-name { font-family: Georgia, "Times New Roman", serif; }
+
+.btn:focus, .btn:active:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #b08d57;
+}
+
+/* ---------- Home ---------- */
+.hero {
+  text-align: center;
+  padding: 5rem 1rem;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #2b4c7e22, #e9a6a644, #c0392b22, #e8c87244);
+}
+.hero h1 { font-size: 2.8rem; }
+
+/* ---------- Gallery: color flow ----------
+   Each row of 4 perfumes gets a band made from their 4 colors (--c1..--c4).
+   The band fades out at the top and bottom, so rows blend into each other. */
+.gallery-head { text-align: center; margin: 1.5rem 0 1rem; }
+
+.flow-row {
+  position: relative;
+  isolation: isolate; /* keeps the ::before band above the page background */
+  padding: 2.5rem 1.25rem;
+  margin: 0 -1.25rem;
+}
+.flow-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--c1) 70%, transparent),
+    color-mix(in srgb, var(--c2) 70%, transparent),
+    color-mix(in srgb, var(--c3) 70%, transparent),
+    color-mix(in srgb, var(--c4) 70%, transparent));
+  filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+}
+
+.perfume-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1rem 1.1rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .72);
+  backdrop-filter: blur(6px);
+  border-top: 4px solid var(--pc);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .06);
+  transition: transform .2s, box-shadow .2s;
+}
+.perfume-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px color-mix(in srgb, var(--pc) 35%, transparent); }
+.card-link-area { color: inherit; text-decoration: none; }
+
+.bottle-img { display: block; width: 100%; height: 180px; object-fit: contain; margin-bottom: .5rem; }
+.brand { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #8a7f74; }
+.perfume-card .name { font-size: 1.05rem; margin: .2rem 0 .6rem; }
+.meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+.cat-badge { background: color-mix(in srgb, var(--pc) 22%, white); color: #2a2623; font-weight: 500; }
+
+.price { font-weight: 600; }
+.price-old { text-decoration: line-through; color: #9b948d; margin-right: .35rem; }
+.price-sale { font-weight: 700; color: #b0302a; }
+
+.stock { font-size: .85rem; margin: .5rem 0; }
+.stock.in { color: #2e7d4f; }
+.stock.out { color: #b0302a; font-weight: 600; }
+.actions { display: flex; gap: .5rem; }
+.actions .btn { flex: 1; }
+
+/* ---------- Details ---------- */
+.detail { padding: 2rem 0; }
+.detail-visual {
+  border-radius: 24px;
+  padding: 2rem;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--pc) 40%, white), #faf8f5 75%);
+}
+.detail-visual .bottle-img { height: 320px; }
+.detail-price { font-size: 1.5rem; }
+.spec-list { padding-left: 1.1rem; }
+.spec-list li { margin-bottom: .25rem; }
