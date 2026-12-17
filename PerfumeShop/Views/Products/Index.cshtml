@@ -1,4 +1,5 @@
 @model PerfumeShop.ViewModels.GalleryViewModel
+@using PerfumeShop.ViewModels
 @{
     ViewData["Title"] = "Perfumes";
 }
@@ -6,6 +7,13 @@
 <div class="gallery-head">
     <h1>Our Perfumes</h1>
     <p class="text-muted">@Model.Products.Count fragrances in the collection</p>
+    @* Quick jump links to each category section *@
+    <nav class="section-jump">
+        @foreach (var group in Model.Sections)
+        {
+            <a href="#cat-@group.Key.Replace(" ", "-")">@group.Key</a>
+        }
+    </nav>
 </div>
 
 @if (Model.Products.Count == 0)
@@ -13,41 +21,52 @@
     <p class="alert alert-info">No perfumes are available right now.</p>
 }
 
-@* Every row of 4 perfumes paints its own band from their 4 colors; the bands fade into each other. *@
-@foreach (var row in Model.Rows)
+@* One titled section per category. Inside it, every row of 4 perfumes paints its own band
+   from their 4 colors; hovering a perfume tints the whole page with its color (site.js). *@
+@foreach (var group in Model.Sections)
 {
-    var c = PerfumeShop.ViewModels.GalleryViewModel.RowColors(row);
-    <section class="flow-row" style="--c1:@c[0];--c2:@c[1];--c3:@c[2];--c4:@c[3]">
-        <div class="row g-4">
-            @foreach (var p in row)
-            {
-                <div class="col-12 col-sm-6 col-lg-3">
-                    <div class="perfume-card" style="--pc:@p.ColorHex">
-                        <a asp-action="Details" asp-route-id="@p.Id" class="card-link-area">
-                            <partial name="_Bottle" model="p" />
-                            <div class="brand">@p.Brand</div>
-                            <h2 class="name">@p.Name</h2>
-                        </a>
-                        <div class="meta">
-                            <span class="badge cat-badge">@p.Category?.Name</span>
-                            <partial name="_Price" model="p" />
-                        </div>
-                        @if (p.InStock)
-                        {
-                            <div class="stock in">In stock</div>
-                            @* Buttons start working when the cart is built *@
-                            <div class="actions">
-                                <button class="btn btn-dark btn-sm" disabled>Add to Cart</button>
-                                <button class="btn btn-outline-dark btn-sm" disabled>Buy Now</button>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="stock out">Out of Stock</div>
-                        }
-                    </div>
-                </div>
-            }
+    <section class="cat-section" id="cat-@group.Key.Replace(" ", "-")">
+        <div class="cat-title">
+            <h2>@group.Key</h2>
+            <span>@group.Count() perfumes</span>
         </div>
+
+        @foreach (var row in GalleryViewModel.Rows(group))
+        {
+            var c = GalleryViewModel.RowColors(row);
+            <div class="flow-row" style="--n:@row.Length;--c1:@c[0];--c2:@c[1];--c3:@c[2];--c4:@c[3]">
+                <div class="row g-4">
+                    @foreach (var p in row)
+                    {
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <div class="perfume-card" style="--pc:@p.ColorHex" data-color="@p.ColorHex">
+                                <a asp-action="Details" asp-route-id="@p.Id" class="card-link-area">
+                                    <div class="bottle-stage"><partial name="_Bottle" model="p" /></div>
+                                    <div class="brand">@p.Brand</div>
+                                    <h3 class="name">@p.Name</h3>
+                                </a>
+                                <div class="meta">
+                                    <span class="badge cat-badge">@p.Category?.Name</span>
+                                    <partial name="_Price" model="p" />
+                                </div>
+                                @if (p.InStock)
+                                {
+                                    <div class="stock in">In stock</div>
+                                    @* Buttons start working when the cart is built *@
+                                    <div class="actions">
+                                        <button class="btn btn-dark btn-sm" disabled>Add to Cart</button>
+                                        <button class="btn btn-outline-dark btn-sm" disabled>Buy Now</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="stock out">Out of Stock</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
     </section>
 }
