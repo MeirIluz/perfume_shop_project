@@ -1,20 +1,37 @@
 @model PerfumeShop.Models.Product
 @{
     ViewData["Title"] = Model.Name;
+    var now = DateTime.Now;
 }
+
+@* The whole page behind the content takes this perfume's color *@
+<div class="detail-backdrop" style="--pc:@Model.ColorHex"></div>
 
 <section class="detail" style="--pc:@Model.ColorHex">
     <div class="row g-5 align-items-start">
         <div class="col-md-5">
-            <div class="detail-visual">
+            <div class="detail-visual reveal">
                 <partial name="_Bottle" model="Model" />
+                <div class="floor-shadow"></div>
+                @* Mirror image under the bottle (only for real photos) *@
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <div class="reflection" aria-hidden="true"><img src="@Model.ImageUrl" alt="" class="bottle-img" /></div>
+                }
             </div>
         </div>
-        <div class="col-md-7">
+        <div class="col-md-7 reveal" style="--rd:120ms">
             <div class="brand">@Model.Brand</div>
             <h1 class="detail-name">@Model.Name</h1>
             <span class="badge cat-badge">@Model.Category?.Name</span>
-            <div class="detail-price my-3"><partial name="_Price" model="Model" /></div>
+            <div class="detail-price my-3">
+                <partial name="_Price" model="Model" />
+                @if (Model.IsDiscountActive(now))
+                {
+                    <span class="sale-badge">SALE -@Math.Round((1 - Model.DiscountPrice!.Value / Model.Price) * 100)%</span>
+                    <div class="sale-ends">Offer ends @Model.DiscountEnd!.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                }
+            </div>
 
             <p>@Model.Description</p>
 
@@ -33,8 +50,8 @@
             @if (Model.InStock)
             {
                 <p class="stock in">In stock: @Model.Stock units</p>
-                <button class="btn btn-dark" disabled>Add to Cart</button>
-                <button class="btn btn-outline-dark" disabled>Buy Now</button>
+                <button class="btn btn-shop" disabled>Add to Cart</button>
+                <button class="btn btn-shop-outline" disabled>Buy Now</button>
             }
             else
             {

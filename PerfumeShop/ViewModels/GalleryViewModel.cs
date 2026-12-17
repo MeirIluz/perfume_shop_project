@@ -8,6 +8,10 @@ public class GalleryViewModel
 {
     public List<Product> Products { get; set; } = new();
 
+    // Scent chips: every accord to choose from, and the one currently selected (null = all)
+    public List<string> AllAccords { get; set; } = new();
+    public string? Accord { get; set; }
+
     public IEnumerable<IGrouping<string, Product>> Sections =>
         Products.GroupBy(p => p.Category?.Name ?? "Other");
 

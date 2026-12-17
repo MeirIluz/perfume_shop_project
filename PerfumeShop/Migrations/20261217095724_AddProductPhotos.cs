@@ -29,7 +29,7 @@ namespace PerfumeShop.Migrations
                 keyColumn: "Id",
                 keyValue: 3,
                 columns: new[] { "ImageUrl", "Name" },
-                values: new object[] { "/images/products/3.png", "Acqua di GiÃ² Profumo" });
+                values: new object[] { "/images/products/3.png", "Acqua di Giò Profumo" });
 
             migrationBuilder.UpdateData(
                 table: "Products",
@@ -50,21 +50,21 @@ namespace PerfumeShop.Migrations
                 keyColumn: "Id",
                 keyValue: 6,
                 columns: new[] { "Description", "ImageUrl" },
-                values: new object[] { "A fresh and woody fougÃ¨re: crisp apple and ginger over sage and amberwood.", "/images/products/6.png" });
+                values: new object[] { "A fresh and woody fougère: crisp apple and ginger over sage and amberwood.", "/images/products/6.png" });
 
             migrationBuilder.UpdateData(
                 table: "Products",
                 keyColumn: "Id",
                 keyValue: 7,
                 columns: new[] { "Description", "ImageUrl" },
-                values: new object[] { "A classic aromatic fougÃ¨re with lavender and mint over warm vanilla.", "/images/products/7.png" });
+                values: new object[] { "A classic aromatic fougère with lavender and mint over warm vanilla.", "/images/products/7.png" });
 
             migrationBuilder.UpdateData(
                 table: "Products",
                 keyColumn: "Id",
                 keyValue: 8,
                 columns: new[] { "ImageUrl", "Name" },
-                values: new object[] { "/images/products/8.png", "NÂ°5 Eau de Parfum" });
+                values: new object[] { "/images/products/8.png", "N°5 Eau de Parfum" });
 
             migrationBuilder.UpdateData(
                 table: "Products",
@@ -78,7 +78,7 @@ namespace PerfumeShop.Migrations
                 keyColumn: "Id",
                 keyValue: 10,
                 columns: new[] { "Brand", "ImageUrl" },
-                values: new object[] { "LancÃ´me", "/images/products/10.png" });
+                values: new object[] { "Lancôme", "/images/products/10.png" });
 
             migrationBuilder.UpdateData(
                 table: "Products",
@@ -190,7 +190,7 @@ namespace PerfumeShop.Migrations
                 keyColumn: "Id",
                 keyValue: 26,
                 columns: new[] { "Brand", "ImageUrl" },
-                values: new object[] { "Initio Parfums PrivÃ©s", "/images/products/26.png" });
+                values: new object[] { "Initio Parfums Privés", "/images/products/26.png" });
 
             migrationBuilder.UpdateData(
                 table: "Products",
@@ -204,7 +204,7 @@ namespace PerfumeShop.Migrations
                 keyColumn: "Id",
                 keyValue: 28,
                 columns: new[] { "Brand", "ImageUrl" },
-                values: new object[] { "LancÃ´me", "/images/products/10.png" });
+                values: new object[] { "Lancôme", "/images/products/10.png" });
 
             migrationBuilder.UpdateData(
                 table: "Products",

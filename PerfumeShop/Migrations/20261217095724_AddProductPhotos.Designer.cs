@@ -191,7 +191,7 @@ namespace PerfumeShop.Migrations
                             ImageUrl = "/images/products/3.png",
                             IsDeleted = false,
                             IsHidden = false,
-                            Name = "Acqua di GiÃ² Profumo",
+                            Name = "Acqua di Giò Profumo",
                             Price = 135m,
                             Specifications = "Concentration: Parfum; Size: 75 ml; Top notes: Sea notes, bergamot; Heart notes: Geranium, sage, rosemary; Base notes: Incense, patchouli; Longevity: Moderate (6-8h); Best season: Spring, summer",
                             Stock = 15
@@ -235,7 +235,7 @@ namespace PerfumeShop.Migrations
                             Brand = "Yves Saint Laurent",
                             CategoryId = 1,
                             ColorHex = "#4A4F57",
-                            Description = "A fresh and woody fougÃ¨re: crisp apple and ginger over sage and amberwood.",
+                            Description = "A fresh and woody fougère: crisp apple and ginger over sage and amberwood.",
                             ImageUrl = "/images/products/6.png",
                             IsDeleted = false,
                             IsHidden = false,
@@ -251,7 +251,7 @@ namespace PerfumeShop.Migrations
                             Brand = "Jean Paul Gaultier",
                             CategoryId = 1,
                             ColorHex = "#5B8DB8",
-                            Description = "A classic aromatic fougÃ¨re with lavender and mint over warm vanilla.",
+                            Description = "A classic aromatic fougère with lavender and mint over warm vanilla.",
                             ImageUrl = "/images/products/7.png",
                             IsDeleted = false,
                             IsHidden = false,
@@ -271,7 +271,7 @@ namespace PerfumeShop.Migrations
                             ImageUrl = "/images/products/8.png",
                             IsDeleted = false,
                             IsHidden = false,
-                            Name = "NÂ°5 Eau de Parfum",
+                            Name = "N°5 Eau de Parfum",
                             Price = 180m,
                             Specifications = "Concentration: EDP; Size: 100 ml; Top notes: Aldehydes, ylang-ylang, neroli, bergamot; Heart notes: Iris, jasmine, rose, lily of the valley; Base notes: Sandalwood, vanilla, amber, vetiver; Longevity: Long (8h+); Best season: Autumn, winter",
                             Stock = 14
@@ -296,7 +296,7 @@ namespace PerfumeShop.Migrations
                         {
                             Id = 10,
                             Accords = "sweet:100, vanilla:90, powdery:70, fruity:60, floral:50",
-                            Brand = "LancÃ´me",
+                            Brand = "Lancôme",
                             CategoryId = 2,
                             ColorHex = "#D98BA0",
                             Description = "A sweet gourmand with iris, praline and vanilla - joyful and long-lasting.",
@@ -552,7 +552,7 @@ namespace PerfumeShop.Migrations
                         {
                             Id = 26,
                             Accords = "oud:100, warm spicy:85, woody:75, aromatic:55, smoky:45",
-                            Brand = "Initio Parfums PrivÃ©s",
+                            Brand = "Initio Parfums Privés",
                             CategoryId = 4,
                             ColorHex = "#5E2129",
                             Description = "A powerful oud with saffron, nutmeg and lavender.",
@@ -584,7 +584,7 @@ namespace PerfumeShop.Migrations
                         {
                             Id = 28,
                             Accords = "sweet:100, vanilla:90, powdery:70, fruity:60, floral:50",
-                            Brand = "LancÃ´me",
+                            Brand = "Lancôme",
                             CategoryId = 5,
                             ColorHex = "#E0A3B5",
                             Description = "La Vie Est Belle EDP 50 ml with a 10 ml travel spray and a 50 ml body lotion.",

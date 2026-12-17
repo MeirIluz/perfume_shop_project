@@ -48,3 +48,30 @@ function tick(now) {
     }
     if (anyMoving) requestAnimationFrame(tick); else running = false;
 }
+
+// Dark mode toggle: flips <html data-theme> and saves the choice in a cookie for a year,
+// so the server (_Layout.cshtml) renders the same theme on the next page.
+const themeBtn = document.getElementById("theme-toggle");
+if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+        const dark = document.documentElement.dataset.theme !== "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.cookie = `theme=${dark ? "dark" : "light"}; path=/; max-age=31536000; SameSite=Lax`;
+        themeBtn.textContent = dark ? "☀️" : "🌙";
+    });
+}
+
+// Glass navbar: shrink it and add a shadow once the page is scrolled
+const nav = document.querySelector(".glass-nav");
+const onScroll = () => nav && nav.classList.toggle("scrolled", scrollY > 20);
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// Scroll animations: elements with .reveal fade and slide in the first time they come into view.
+// Cards in the same row get a small extra delay each (--rd), so they arrive one after another.
+const revealer = new IntersectionObserver(entries => {
+    for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add("in"); revealer.unobserve(e.target); }
+    }
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => revealer.observe(el));

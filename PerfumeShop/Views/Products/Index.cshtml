@@ -6,7 +6,7 @@
 
 <div class="gallery-head">
     <h1>Our Perfumes</h1>
-    <p class="text-muted">@Model.Products.Count fragrances in the collection</p>
+    <p class="text-muted">@Model.Products.Count fragrances @(Model.Accord == null ? "in the collection" : $"with a {Model.Accord} accord")</p>
     @* Quick jump links to each category section *@
     <nav class="section-jump">
         @foreach (var group in Model.Sections)
@@ -14,11 +14,21 @@
             <a href="#cat-@group.Key.Replace(" ", "-")">@group.Key</a>
         }
     </nav>
+
+    @* Scent chips: each is a normal GET link (?accord=...), the server does the filtering *@
+    <nav class="chips">
+        <span class="chips-label">Filter by scent</span>
+        <a class="chip @(Model.Accord == null ? "active" : "")" asp-action="Index">✨ All</a>
+        @foreach (var a in Model.AllAccords)
+        {
+            <a class="chip @(Model.Accord == a ? "active" : "")" asp-action="Index" asp-route-accord="@a">@PerfumeShop.Models.AccordStyle.Icon(a) @a</a>
+        }
+    </nav>
 </div>
 
 @if (Model.Products.Count == 0)
 {
-    <p class="alert alert-info">No perfumes are available right now.</p>
+    <p class="alert alert-info">@(Model.Accord == null ? "No perfumes are available right now." : $"No perfumes with a {Model.Accord} accord right now.")</p>
 }
 
 @* One titled section per category. Inside it, every row of 4 perfumes paints its own band
@@ -36,10 +46,16 @@
             var c = GalleryViewModel.RowColors(row);
             <div class="flow-row" style="--n:@row.Length;--c1:@c[0];--c2:@c[1];--c3:@c[2];--c4:@c[3]">
                 <div class="row g-4">
-                    @foreach (var p in row)
+                    @for (int k = 0; k < row.Length; k++)
                     {
-                        <div class="col-12 col-sm-6 col-lg-3">
+                        var p = row[k];
+                        @* .reveal = fades/slides in on scroll; each card in the row starts 90 ms after the previous one *@
+                        <div class="col-12 col-sm-6 col-lg-3 reveal" style="--rd:@(k * 90)ms">
                             <div class="perfume-card" style="--pc:@p.ColorHex" data-color="@p.ColorHex">
+                                @if (p.IsDiscountActive(DateTime.Now))
+                                {
+                                    <div class="ribbon-wrap"><div class="ribbon">SALE</div></div>
+                                }
                                 <a asp-action="Details" asp-route-id="@p.Id" class="card-link-area">
                                     <div class="bottle-stage">
                                         <partial name="_Bottle" model="p" />
@@ -65,8 +81,8 @@
                                     <div class="stock in">In stock</div>
                                     @* Buttons start working when the cart is built *@
                                     <div class="actions">
-                                        <button class="btn btn-dark btn-sm" disabled>Add to Cart</button>
-                                        <button class="btn btn-outline-dark btn-sm" disabled>Buy Now</button>
+                                        <button class="btn btn-shop btn-sm" disabled>Add to Cart</button>
+                                        <button class="btn btn-shop-outline btn-sm" disabled>Buy Now</button>
                                     </div>
                                 }
                                 else

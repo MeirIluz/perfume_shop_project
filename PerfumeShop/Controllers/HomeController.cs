@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PerfumeShop.Data;
 using PerfumeShop.Models;
+using PerfumeShop.ViewModels;
 
 namespace PerfumeShop.Controllers;
 
@@ -21,7 +22,13 @@ public class HomeController : Controller
     {
         // Live count from the database: changes when products are added, hidden or removed
         int count = await _db.Products.CountAsync(p => !p.IsHidden && !p.IsDeleted);
-        return View(count);
+
+        // "Perfume of the day": a different in-stock perfume each day, picked from the database
+        var available = _db.Products.Where(p => !p.IsHidden && !p.IsDeleted && p.Stock > 0).OrderBy(p => p.Id);
+        int n = await available.CountAsync();
+        var featured = n == 0 ? null : await available.Skip(DateTime.Today.DayOfYear % n).FirstAsync();
+
+        return View(new HomeViewModel { ProductCount = count, Featured = featured });
     }
 
     public IActionResult Privacy()

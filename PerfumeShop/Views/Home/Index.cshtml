@@ -1,10 +1,24 @@
-﻿@model int
+﻿@model PerfumeShop.ViewModels.HomeViewModel
 @{
     ViewData["Title"] = "Home";
+    var color = Model.Featured?.ColorHex ?? "#c9a96e";
 }
 
-<section class="hero">
-    <h1>Find your signature scent</h1>
-    <p class="lead">Explore <strong>@Model</strong> perfumes from the world's best fragrance houses.</p>
-    <a class="btn btn-dark btn-lg" asp-controller="Products" asp-action="Index">Browse perfumes</a>
+@* Hero banner: the gradient slowly drifts (CSS animation) and starts from the featured perfume's color *@
+<section class="hero reveal" style="--fc:@color">
+    <div>
+        <div class="hero-kicker">Luxury fragrances</div>
+        <h1 class="hero-title">Find your signature scent</h1>
+        <p class="lead">Explore <strong>@Model.ProductCount</strong> perfumes from the world's best fragrance houses.</p>
+        <a class="btn btn-hero" asp-controller="Products" asp-action="Index">Browse perfumes</a>
+    </div>
+
+    @if (Model.Featured != null)
+    {
+        <a class="featured" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Featured.Id">
+            <span class="tag">Perfume of the day</span>
+            <partial name="_Bottle" model="Model.Featured" />
+            <div class="fname">@Model.Featured.Brand · @Model.Featured.Name</div>
+        </a>
+    }
 </section>
