@@ -9,9 +9,30 @@ public class ShopDbContext : DbContext
 
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+
+        // the same checkout can only ever become one order
+        modelBuilder.Entity<Order>().HasIndex(o => o.CheckoutId).IsUnique();
+        modelBuilder.Entity<Order>().Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+        modelBuilder.Entity<Order>().HasOne(o => o.User).WithMany(u => u.Orders)
+            .HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Restrict);
+
+        // order lines keep pointing at their product forever (products are only soft-deleted)
+        modelBuilder.Entity<OrderItem>().HasOne(i => i.Product).WithMany()
+            .HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.Restrict);
+
+        // one cart line per product per customer; quantities are added together
+        modelBuilder.Entity<CartItem>().HasIndex(c => new { c.UserId, c.ProductId }).IsUnique();
+        modelBuilder.Entity<CartItem>().HasOne(c => c.Product).WithMany()
+            .HasForeignKey(c => c.ProductId).OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<Category>().HasIndex(c => c.Name).IsUnique();
 
         // Products are never really deleted (IsDeleted), so block cascading deletes

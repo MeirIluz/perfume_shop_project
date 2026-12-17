@@ -354,3 +354,14 @@ body.perfume-hover::before { opacity: 1; }
 ::view-transition-group(hero-bottle) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3,.8,.2,1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* ---------- Search / filter / sort bar ---------- */
+.shop-filters { max-width: 980px; margin: 0 auto 1rem; padding: 1rem 1.2rem; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.filter-row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: .6rem; }
+.filter-row .search-box { flex: 1; min-width: 220px; }
+.small-fields .form-select, .small-fields .form-control { width: auto; min-width: 110px; }
+.small-fields input[type=number] { width: 100px; min-width: 0; }
+.shop-filters .form-control, .shop-filters .form-select { background-color: var(--card-solid); color: var(--text); border-color: var(--line); }
+.shop-filters .form-control::placeholder { color: var(--muted); }
+.check { display: inline-flex; gap: .3rem; align-items: center; color: var(--text); font-size: .9rem; }
+.chips button.chip { cursor: pointer; }
+.sold { font-size: .75rem; color: var(--muted); }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PerfumeShop.Data;
+using PerfumeShop.Models;
 using PerfumeShop.ViewModels;
 
 namespace PerfumeShop.Controllers;
@@ -14,26 +15,65 @@ public class ProductsController : Controller
         _db = db;
     }
 
-    // GET /Products            -> all visible perfumes
-    // GET /Products?accord=woody -> only perfumes that have that main accord (scent chips)
-    public async Task<IActionResult> Index(string? accord)
+    // GET /Products?q=rose&categoryId=2&minPrice=50&maxPrice=200&inStock=true&onSale=true&accord=woody&sort=price_asc
+    // [FromQuery] binds all the search/filter/sort options from the query string into one GalleryFilter object.
+    public async Task<IActionResult> Index([FromQuery] GalleryFilter filter)
     {
-        var products = await _db.Products
+        var all = await _db.Products
             .Include(p => p.Category)
             .Where(p => !p.IsHidden && !p.IsDeleted)
             .OrderBy(p => p.CategoryId).ThenBy(p => p.Name)
             .ToListAsync();
 
-        // Chips: the accords that appear in the catalog, most common first
-        var allAccords = products.SelectMany(p => p.AccordList.Select(a => a.Name))
-            .GroupBy(n => n).OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
-            .Select(g => g.Key).Take(14).ToList();
+        var vm = new GalleryViewModel
+        {
+            Filter = filter,
+            Categories = await _db.Categories.OrderBy(c => c.Id).ToListAsync(),
+            // chips: the accords that appear in the catalog, most common first
+            AllAccords = all.SelectMany(p => p.AccordList.Select(a => a.Name))
+                .GroupBy(n => n).OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
+                .Select(g => g.Key).Take(14).ToList(),
+            // popularity = total quantity sold (every order in the database was successfully paid)
+            Sold = await _db.OrderItems.GroupBy(i => i.ProductId)
+                .Select(g => new { g.Key, Qty = g.Sum(i => i.Quantity) })
+                .ToDictionaryAsync(x => x.Key, x => x.Qty),
+        };
 
-        // Accords is a text field, so filtering happens on the loaded list (fine for a catalog this size)
-        if (!string.IsNullOrWhiteSpace(accord))
-            products = products.Where(p => p.AccordList.Any(a => a.Name == accord)).ToList();
+        // invalid options (e.g. min price above max price): show the message and the unfiltered catalog
+        if (!ModelState.IsValid)
+        {
+            vm.Products = all;
+            return View(vm);
+        }
 
-        return View(new GalleryViewModel { Products = products, AllAccords = allAccords, Accord = accord });
+        // shortcut: filtering runs on the loaded list because the current price depends on discount
+        // dates and the accords are a text field; fine for a catalog of ~30, move into the SQL query if it grows to thousands
+        var now = DateTime.Now;
+        IEnumerable<Product> list = all;
+        if (!string.IsNullOrWhiteSpace(filter.Q))
+        {
+            var q = filter.Q.Trim();
+            bool Has(string? s) => s != null && s.Contains(q, StringComparison.OrdinalIgnoreCase);
+            list = list.Where(p => Has(p.Name) || Has(p.Brand) || Has(p.Category?.Name) || Has(p.Description)
+                                   || Has(p.Specifications) || Has(p.Accords));
+        }
+        if (filter.CategoryId != null) list = list.Where(p => p.CategoryId == filter.CategoryId);
+        if (filter.MinPrice != null) list = list.Where(p => p.CurrentPrice(now) >= filter.MinPrice);
+        if (filter.MaxPrice != null) list = list.Where(p => p.CurrentPrice(now) <= filter.MaxPrice);
+        if (filter.InStock) list = list.Where(p => p.InStock);
+        if (filter.OnSale) list = list.Where(p => p.IsDiscountActive(now));
+        if (!string.IsNullOrWhiteSpace(filter.Accord)) list = list.Where(p => p.AccordList.Any(a => a.Name == filter.Accord));
+
+        list = filter.Sort switch
+        {
+            "price_asc" => list.OrderBy(p => p.CurrentPrice(now)),
+            "price_desc" => list.OrderByDescending(p => p.CurrentPrice(now)),
+            "popular" => list.OrderByDescending(p => vm.Sold.GetValueOrDefault(p.Id)).ThenBy(p => p.Name),
+            _ => list,
+        };
+
+        vm.Products = list.ToList();
+        return View(vm);
     }
 
     // GET /Products/Details/5
@@ -49,4 +89,3 @@ public class ProductsController : Controller
         return View(product);
     }
 }
-

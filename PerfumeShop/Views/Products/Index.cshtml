@@ -2,11 +2,61 @@
 @using PerfumeShop.ViewModels
 @{
     ViewData["Title"] = "Perfumes";
+    var f = Model.Filter;
 }
 
 <div class="gallery-head">
     <h1>Our Perfumes</h1>
-    <p class="text-muted">@Model.Products.Count fragrances @(Model.Accord == null ? "in the collection" : $"with a {Model.Accord} accord")</p>
+    <p class="text-muted">@Model.Products.Count @(f.IsActive ? "matching fragrances" : "fragrances in the collection")</p>
+</div>
+
+@* Search / filter / sort: a plain GET form, so the choices end up in the URL (?q=...&sort=...)
+   and the server does all the work in ProductsController.Index *@
+<form method="get" asp-action="Index" class="shop-filters">
+    <div asp-validation-summary="All" class="text-danger small"></div>
+    <div class="filter-row">
+        <input name="q" value="@f.Q" class="form-control search-box" placeholder="Search by name, brand, category or keyword (e.g. rose, oud, Dior)" />
+        @* first submit button = the one Enter presses; it keeps the current scent chip *@
+        <button type="submit" name="accord" value="@f.Accord" class="btn btn-shop">Search</button>
+    </div>
+    <div class="filter-row small-fields">
+        <select name="categoryId" class="form-select">
+            <option value="">All categories</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(f.CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+        <input name="minPrice" value="@f.MinPrice" type="number" min="0" step="1" class="form-control" placeholder="Min $" aria-label="Minimum price" />
+        <input name="maxPrice" value="@f.MaxPrice" type="number" min="0" step="1" class="form-control" placeholder="Max $" aria-label="Maximum price" />
+        <label class="check"><input type="checkbox" name="inStock" value="true" checked="@f.InStock" /> In stock</label>
+        <label class="check"><input type="checkbox" name="onSale" value="true" checked="@f.OnSale" /> On sale</label>
+        <select name="sort" class="form-select">
+            <option value="">Sort: by category</option>
+            @foreach (var s in GalleryFilter.SortNames)
+            {
+                <option value="@s.Key" selected="@(f.Sort == s.Key)">@s.Value</option>
+            }
+        </select>
+        @if (f.IsActive)
+        {
+            <a asp-action="Index" class="btn btn-shop-outline">Clear</a>
+        }
+    </div>
+
+    @* Scent chips: each one submits the form with its accord, keeping the other choices *@
+    <div class="chips">
+        <span class="chips-label">Filter by scent</span>
+        <button type="submit" name="accord" value="" class="chip @(string.IsNullOrEmpty(f.Accord) ? "active" : "")">✨ All</button>
+        @foreach (var a in Model.AllAccords)
+        {
+            <button type="submit" name="accord" value="@a" class="chip @(f.Accord == a ? "active" : "")">@PerfumeShop.Models.AccordStyle.Icon(a) @a</button>
+        }
+    </div>
+</form>
+
+@if (string.IsNullOrEmpty(f.Sort) && Model.Sections.Count() > 1)
+{
     @* Quick jump links to each category section *@
     <nav class="section-jump">
         @foreach (var group in Model.Sections)
@@ -14,21 +64,11 @@
             <a href="#cat-@group.Key.Replace(" ", "-")">@group.Key</a>
         }
     </nav>
-
-    @* Scent chips: each is a normal GET link (?accord=...), the server does the filtering *@
-    <nav class="chips">
-        <span class="chips-label">Filter by scent</span>
-        <a class="chip @(Model.Accord == null ? "active" : "")" asp-action="Index">✨ All</a>
-        @foreach (var a in Model.AllAccords)
-        {
-            <a class="chip @(Model.Accord == a ? "active" : "")" asp-action="Index" asp-route-accord="@a">@PerfumeShop.Models.AccordStyle.Icon(a) @a</a>
-        }
-    </nav>
-</div>
+}
 
 @if (Model.Products.Count == 0)
 {
-    <p class="alert alert-info">@(Model.Accord == null ? "No perfumes are available right now." : $"No perfumes with a {Model.Accord} accord right now.")</p>
+    <p class="alert alert-info mt-4">No perfumes match your search. Try fewer filters or <a asp-action="Index">see all perfumes</a>.</p>
 }
 
 @* One titled section per category. Inside it, every row of 4 perfumes paints its own band
@@ -75,6 +115,7 @@
                                 <div class="meta">
                                     <span class="badge cat-badge">@p.Category?.Name</span>
                                     <partial name="_Price" model="p" />
+                                    @if (f.Sort == "popular") { <span class="sold">@Model.Sold.GetValueOrDefault(p.Id) sold</span> }
                                 </div>
                                 @if (p.InStock)
                                 {
