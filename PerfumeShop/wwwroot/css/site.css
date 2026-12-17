@@ -135,13 +135,10 @@ body.perfume-hover::before { opacity: 1; }
   transform: translate(-50%, -50%) rotate(var(--a)) translate(84px) rotate(calc(-1 * var(--a))) scale(1);
 }
 
-/* After 2 seconds of hovering, the whole ring of icons slowly circles the bottle.
-   Each icon (<i>) turns the opposite way at the same speed, so it stays upright. */
-.orbit { transform-origin: 50% 45%; }
+/* After 2 seconds of hovering, site.js slowly turns the ring of icons around the bottle,
+   easing the speed up and back down. Each icon (<i>) is turned back the same amount so it stays upright. */
+.orbit { transform-origin: 50% 45%; will-change: transform; }
 .orbit i { display: inline-block; font-style: normal; }
-.perfume-card:hover .orbit { animation: orbit-spin 16s linear 2s infinite; }
-.perfume-card:hover .orbit i { animation: orbit-spin 16s linear 2s infinite reverse; }
-@keyframes orbit-spin { to { transform: rotate(360deg); } }
 
 .accords { display: flex; flex-direction: column; gap: 4px; }
 .accord-bar {
@@ -191,3 +188,6 @@ body.perfume-hover::before { opacity: 1; }
 .detail-accords .accord-bar span { line-height: 26px; }
 .detail-accords .accord-bar::before { animation: grow .8s ease-out; }
 
+
+.accord-bar .pct { position: absolute; right: .55rem; top: 0; line-height: 20px; font-weight: 600; color: #5a524b; }
+.detail-accords .accord-bar .pct { line-height: 26px; }
