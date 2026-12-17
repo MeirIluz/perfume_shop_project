@@ -1,0 +1,98 @@
+@model PerfumeShop.Models.Product
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Admin · New product" : "Admin · Edit " + Model.Name;
+    var cats = (List<PerfumeShop.Models.Category>)ViewBag.Categories;
+}
+<partial name="_AdminNav" />
+<h1 class="mb-3">@(isNew ? "New product" : "Edit " + Model.Name)</h1>
+
+@* enctype multipart/form-data lets the form carry the photo file along with the text fields *@
+<form asp-action="@(isNew ? "CreateProduct" : "EditProduct")" asp-route-id="@(isNew ? null : Model.Id)" method="post" enctype="multipart/form-data" class="auth-card admin-form">
+    <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Brand" class="form-label"></label>
+            <input asp-for="Brand" class="form-control" />
+            <span asp-validation-for="Brand" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CategoryId" class="form-label">Category</label>
+            <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(cats, "Id", "Name"))">
+                <option value="0">Choose…</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Price" class="form-label">Price ($)</label>
+            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="Price" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Stock" class="form-label"></label>
+            <input asp-for="Stock" class="form-control" type="number" min="0" />
+            <span asp-validation-for="Stock" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Specifications" class="form-label">Specifications (notes, size, concentration… the AI reads this)</label>
+            <textarea asp-for="Specifications" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Specifications" class="text-danger small"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Accords" class="form-label">Main accords (e.g. woody:100, vanilla:80)</label>
+            <input asp-for="Accords" class="form-control" />
+            <span asp-validation-for="Accords" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ColorHex" class="form-label">Theme color</label>
+            <input asp-for="ColorHex" class="form-control form-control-color w-100" type="color" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="photo">Photo (PNG/JPG/WEBP, up to 2 MB)</label>
+            <input type="file" name="photo" id="photo" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
+            <span class="text-danger small" data-valmsg-for="photo"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ImageUrl" class="form-label">…or image path</label>
+            <input asp-for="ImageUrl" class="form-control" placeholder="/images/products/12.png" />
+        </div>
+
+        <div class="col-12"><h2 class="h6 mt-2 mb-0">Discount (optional, up to 7 days)</h2></div>
+        <div class="col-md-4">
+            <label asp-for="DiscountPrice" class="form-label">Sale price ($)</label>
+            <input asp-for="DiscountPrice" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="DiscountPrice" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DiscountStart" class="form-label">Starts</label>
+            <input asp-for="DiscountStart" class="form-control" type="datetime-local" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DiscountEnd" class="form-label">Ends</label>
+            <input asp-for="DiscountEnd" class="form-control" type="datetime-local" />
+            <span asp-validation-for="DiscountEnd" class="text-danger small"></span>
+        </div>
+        <div class="col-12 form-check ms-2">
+            <input asp-for="IsHidden" class="form-check-input" />
+            <label asp-for="IsHidden" class="form-check-label">Hidden (not shown in the shop or to the AI)</label>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-shop">@(isNew ? "Add product" : "Save changes")</button>
+        <a asp-action="Products" class="btn btn-shop-outline">Cancel</a>
+    </div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

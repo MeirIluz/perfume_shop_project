@@ -1,11 +1,13 @@
 @{
     ViewData["Title"] = "Admin";
 }
-
+<partial name="_AdminNav" />
 <h1 class="mb-4">Admin dashboard</h1>
 <div class="row g-3">
-    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Products</div>Products</div></div>
-    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Customers</div>Customers</div></div>
-    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Orders</div>Orders</div></div>
-    <div class="col-6 col-md-3"><div class="cart-table p-3 text-center"><div class="fs-2">@ViewBag.Pending</div>Pending orders</div></div>
+    <div class="col-6 col-md-4"><a asp-action="Products" class="stat-tile"><div class="fs-2">@ViewBag.Products</div>Products</a></div>
+    <div class="col-6 col-md-4"><a asp-action="Products" class="stat-tile"><div class="fs-2">@ViewBag.LowStock</div>Low stock (3 or less)</a></div>
+    <div class="col-6 col-md-4"><a asp-action="Customers" class="stat-tile"><div class="fs-2">@ViewBag.Customers</div>Customers</a></div>
+    <div class="col-6 col-md-4"><a asp-action="Orders" class="stat-tile"><div class="fs-2">@ViewBag.Orders</div>Orders</a></div>
+    <div class="col-6 col-md-4"><a asp-action="Orders" asp-route-status="Pending" class="stat-tile"><div class="fs-2">@ViewBag.Pending</div>Pending orders</a></div>
+    <div class="col-6 col-md-4"><div class="stat-tile"><div class="fs-2">@(((decimal)ViewBag.Revenue).ToString("C0"))</div>Total sales</div></div>
 </div>

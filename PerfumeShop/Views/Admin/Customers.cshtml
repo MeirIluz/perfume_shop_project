@@ -1,0 +1,24 @@
+@model List<PerfumeShop.Models.User>
+@{
+    ViewData["Title"] = "Admin · Customers";
+}
+<partial name="_AdminNav" />
+<h1 class="mb-3">Customers</h1>
+<div class="cart-table table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Orders</th><th class="text-end">Spent</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.FullName</td>
+                <td>@u.Email</td>
+                <td>@u.CreatedAt.ToString("dd/MM/yyyy")</td>
+                <td>@u.Orders.Count</td>
+                <td class="text-end">@u.Orders.Sum(o => o.Total).ToString("C")</td>
+                <td><a asp-action="Customer" asp-route-id="@u.Id" class="btn btn-sm btn-shop-outline">Order history</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

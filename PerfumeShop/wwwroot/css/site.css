@@ -392,3 +392,18 @@ tr.unavailable { opacity: .6; }
 .status-Pending { background: #b98a2e; } .status-Processing { background: #3d6fb6; } .status-Shipped { background: #7a52b3; } .status-Delivered { background: #2e7d4f; }
 
 .qty-input { background: var(--card-solid); color: var(--text); border-color: var(--line); }
+
+/* ---------- Admin ---------- */
+.admin-nav { display: flex; gap: .4rem; flex-wrap: wrap; margin: .5rem 0 1.4rem; }
+.admin-nav a { padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: .9rem; }
+.admin-nav a.active { background: var(--gold-dark); border-color: var(--gold-dark); color: #fff; }
+.stat-tile { display: block; padding: 1.2rem; border-radius: 18px; background: var(--card); border: 1px solid var(--line); text-align: center; color: var(--text); text-decoration: none; }
+a.stat-tile:hover { border-color: var(--gold-dark); }
+.admin-table .thumb .bottle-img, .admin-table .thumb svg { width: 40px; height: 52px; margin: 0; }
+.restock { display: flex; gap: .3rem; margin-top: .3rem; }
+.restock input { width: 70px; }
+.admin-form { max-width: 900px; }
+.admin-form .form-control, .admin-form .form-select, .admin-table .form-control, .cart-table .form-control, .cart-table .form-select { background-color: var(--card-solid); color: var(--text); border-color: var(--line); }
+.status-select { width: auto; }
+
+.restock .btn { white-space: nowrap; }

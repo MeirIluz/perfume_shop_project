@@ -1,0 +1,50 @@
+@model List<PerfumeShop.Models.Product>
+@{
+    ViewData["Title"] = "Admin · Products";
+    var now = DateTime.Now;
+}
+<partial name="_AdminNav" />
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="m-0">Products <small class="text-muted fs-6">@Model.Count</small></h1>
+    <a asp-action="CreateProduct" class="btn btn-shop">+ Add product</a>
+</div>
+
+<div class="cart-table table-responsive">
+    <table class="table align-middle admin-table">
+        <thead><tr><th></th><th>Perfume</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr class="@(p.IsHidden ? "unavailable" : "")">
+                <td class="thumb"><partial name="_Bottle" model="p" /></td>
+                <td><div class="brand">@p.Brand</div>@p.Name</td>
+                <td>@p.Category?.Name</td>
+                <td>
+                    <partial name="_Price" model="p" />
+                    @if (p.DiscountPrice != null && !p.IsDiscountActive(now))
+                    {
+                        <div class="small text-muted">@(p.DiscountEnd < now ? "sale ended" : "sale from " + p.DiscountStart?.ToString("dd/MM"))</div>
+                    }
+                </td>
+                <td>
+                    <span class="@(p.Stock == 0 ? "text-danger fw-bold" : p.Stock <= 3 ? "text-warning fw-bold" : "")">@p.Stock</span>
+                    <form asp-action="Restock" asp-route-id="@p.Id" method="post" class="restock">
+                        <input type="number" name="amount" min="1" max="10000" value="10" class="form-control form-control-sm" aria-label="Units to add" />
+                        <button class="btn btn-sm btn-shop-outline">+ Add</button>
+                    </form>
+                </td>
+                <td>@(p.IsHidden ? "Hidden" : "Visible")</td>
+                <td class="text-nowrap">
+                    <a asp-action="EditProduct" asp-route-id="@p.Id" class="btn btn-sm btn-shop">Edit</a>
+                    <form asp-action="ToggleHidden" asp-route-id="@p.Id" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-shop-outline">@(p.IsHidden ? "Show" : "Hide")</button>
+                    </form>
+                    <form asp-action="RemoveProduct" asp-route-id="@p.Id" method="post" class="d-inline js-confirm" data-confirm="Remove @p.Name from the shop? Past orders keep it.">
+                        <button class="btn btn-sm btn-link text-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -369,3 +369,9 @@ document.addEventListener("submit", e => {
     const b = e.target.querySelector(".js-once");
     if (b && !e.defaultPrevented) setTimeout(() => { b.disabled = true; b.textContent = "Processing payment…"; }, 0);
 });
+
+// Admin: forms marked js-confirm ask first (remove product, delete category)
+document.addEventListener("submit", e => {
+    const f = e.target.closest(".js-confirm");
+    if (f && !confirm(f.dataset.confirm || "Are you sure?")) e.preventDefault();
+}, true);

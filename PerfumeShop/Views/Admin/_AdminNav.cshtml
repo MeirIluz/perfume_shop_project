@@ -1,0 +1,8 @@
+@{ var a = ViewContext.RouteData.Values["action"]?.ToString(); }
+<nav class="admin-nav">
+    <a asp-action="Index" class="@(a == "Index" ? "active" : "")">Dashboard</a>
+    <a asp-action="Products" class="@(a is "Products" or "CreateProduct" or "EditProduct" ? "active" : "")">Products</a>
+    <a asp-action="Categories" class="@(a == "Categories" ? "active" : "")">Categories</a>
+    <a asp-action="Orders" class="@(a == "Orders" ? "active" : "")">Orders</a>
+    <a asp-action="Customers" class="@(a is "Customers" or "Customer" ? "active" : "")">Customers</a>
+</nav>
