@@ -75,3 +75,21 @@ const revealer = new IntersectionObserver(entries => {
     }
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach(el => revealer.observe(el));
+
+// Perfume of the day: the bottle leans toward the mouse while it moves over the hero
+const stage = document.querySelector(".feat-stage");
+if (stage) {
+    const tilt = stage.querySelector(".feat-tilt");
+    document.querySelector(".hero").addEventListener("mousemove", e => {
+        const r = stage.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) / r.width;   // -0.5 .. 0.5 near the bottle
+        const y = (e.clientY - (r.top + r.height / 2)) / r.height;
+        const clamp = v => Math.max(-1, Math.min(1, v));
+        tilt.style.setProperty("--ry", `${clamp(x) * 18}deg`);
+        tilt.style.setProperty("--rx", `${clamp(-y) * 14}deg`);
+    });
+    document.querySelector(".hero").addEventListener("mouseleave", () => {
+        tilt.style.setProperty("--ry", "0deg");
+        tilt.style.setProperty("--rx", "0deg");
+    });
+}

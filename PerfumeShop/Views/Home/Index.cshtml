@@ -15,9 +15,21 @@
 
     @if (Model.Featured != null)
     {
+        var acc = Model.Featured.AccordList.Take(6).ToList();
         <a class="featured" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Featured.Id">
             <span class="tag">Perfume of the day</span>
-            <partial name="_Bottle" model="Model.Featured" />
+            <div class="feat-stage">
+                <div class="feat-halo"></div>
+                <div class="feat-tilt"><partial name="_Bottle" model="Model.Featured" /></div>
+                @* its main scents circle the bottle, bigger icon = stronger scent *@
+                <div class="feat-orbit" aria-hidden="true">
+                    @for (int i = 0; i < acc.Count; i++)
+                    {
+                        <span style="--a:@(i * 360 / acc.Count)deg;--s:@((0.8 + acc[i].Strength / 100.0).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                              title="@acc[i].Name"><i>@PerfumeShop.Models.AccordStyle.Icon(acc[i].Name)</i></span>
+                    }
+                </div>
+            </div>
             <div class="fname">@Model.Featured.Brand · @Model.Featured.Name</div>
         </a>
     }

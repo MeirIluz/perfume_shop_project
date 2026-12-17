@@ -58,8 +58,12 @@ a { color: var(--gold-dark); }
 .btn-shop:disabled, .btn-shop-outline:disabled { opacity: .55; }
 
 /* ---------- Glass navbar: blurs what scrolls under it, shrinks once you scroll ---------- */
+/* The navbar is fixed (out of the page flow) and the body reserves its full height,
+   so shrinking it never changes the page height. A sticky navbar that shrank made the page
+   jump up/down near the scroll threshold, which looked like the screen shaking. */
+body { padding-top: 84px; }
 .glass-nav {
-  position: sticky; top: 0; z-index: 50;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   background: var(--nav);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
@@ -112,8 +116,29 @@ a { color: var(--gold-dark); }
 .hero .lead { opacity: .92; }
 .hero .btn-hero { background: #fff; color: #2a2623; border-radius: 999px; padding: .7rem 1.6rem; font-weight: 600; }
 .hero .btn-hero:hover { background: var(--gold); color: #fff; }
-.featured { text-align: center; text-decoration: none; color: #fff; }
-.featured img, .featured svg { height: 300px; width: auto; max-width: 100%; filter: drop-shadow(0 25px 30px rgba(0,0,0,.35)); animation: float 6s ease-in-out infinite; }
+/* Perfume of the day: label, bottle and name stacked on one center line */
+.featured { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: #fff; }
+.featured:hover { color: #fff; }
+.feat-stage { position: relative; width: 320px; height: 320px; display: grid; place-items: center; perspective: 800px; }
+.featured .bottle-img, .featured svg {
+  height: 250px; width: auto; max-width: 100%; margin: 0; position: relative; z-index: 2;
+  filter: drop-shadow(0 25px 30px rgba(0,0,0,.35));
+  animation: float 6s ease-in-out infinite;
+}
+/* the bottle tilts in 3D toward the mouse (site.js sets --rx / --ry) */
+.feat-tilt { position: relative; z-index: 2; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; }
+/* glowing halo in the perfume's color, slowly spinning behind the bottle */
+.feat-halo {
+  position: absolute; inset: 30px; border-radius: 50%; z-index: 0;
+  background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--fc) 70%, #fff), transparent 35%, #f5dc9a, transparent 70%, color-mix(in srgb, var(--fc) 70%, #fff), transparent);
+  filter: blur(18px); opacity: .85;
+  animation: spin 12s linear infinite;
+}
+/* the perfume's scent icons circle it all the time; each icon spins back so it stays upright */
+.feat-orbit { position: absolute; inset: 0; z-index: 3; pointer-events: none; animation: spin 22s linear infinite; }
+.feat-orbit span { position: absolute; left: 50%; top: 50%; font-size: calc(1.3rem * var(--s)); transform: translate(-50%, -50%) rotate(var(--a)) translate(140px) rotate(calc(-1 * var(--a))); }
+.feat-orbit i { display: inline-block; font-style: normal; animation: spin 22s linear infinite reverse; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+@keyframes spin { to { transform: rotate(360deg); } }
 .featured .tag { display: inline-block; margin-bottom: .6rem; padding: .25rem .8rem; border-radius: 999px; background: rgba(255,255,255,.2); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
 .featured .fname { font-family: "Playfair Display", serif; font-size: 1.3rem; margin-top: .8rem; }
 @keyframes float { 50% { transform: translateY(-12px) rotate(-2deg); } }
