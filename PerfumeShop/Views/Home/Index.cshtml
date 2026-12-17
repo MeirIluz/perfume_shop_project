@@ -4,8 +4,10 @@
     var color = Model.Featured?.ColorHex ?? "#c9a96e";
 }
 
-@* Hero banner: the gradient slowly drifts (CSS animation) and starts from the featured perfume's color *@
+@* Hero banner: site.js paints flowing "sea wave" colors on the canvas, built from the
+   perfume of the day's color (--fc), and the waves ripple out from the mouse *@
 <section class="hero reveal" style="--fc:@color">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
     <div>
         <div class="hero-kicker">Luxury fragrances</div>
         <h1 class="hero-title">Find your signature scent</h1>
@@ -18,25 +20,7 @@
         <a class="featured" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Featured.Id">
             <span class="tag">Perfume of the day</span>
             <div class="feat-stage">
-                <div class="feat-halo"></div>
-                @if (string.IsNullOrEmpty(Model.Featured.ImageUrl))
-                {
-                    <partial name="_Bottle" model="Model.Featured" />
-                }
-                else
-                {
-                    @* Turntable: the photo is stacked 12 times, each copy 2px deeper, so while it turns
-                       the bottle shows a solid side edge instead of vanishing like a flat card *@
-                    <div class="feat-float">
-                        <div class="feat-spin">
-                            @for (int i = 0; i < 12; i++)
-                            {
-                                <img src="@Model.Featured.ImageUrl" alt="@(i == 0 ? Model.Featured.Name : "")"
-                                     class="spin-layer @(i == 0 ? "face" : i == 11 ? "face back" : "")" style="--z:@(-i * 2)px;--b:@(i == 0 || i == 11 ? 1 : 0.55)" />
-                            }
-                        </div>
-                    </div>
-                }
+                <partial name="_Bottle" model="Model.Featured" />
                 <div class="floor-shadow feat-shadow"></div>
             </div>
             <div class="fname">@Model.Featured.Brand · @Model.Featured.Name</div>
