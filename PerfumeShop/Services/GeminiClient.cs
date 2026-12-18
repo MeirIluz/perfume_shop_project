@@ -54,16 +54,17 @@ public class GeminiClient
             generationConfig = new { temperature = 0.3, responseMimeType = "application/json", responseSchema = ResponseSchema },
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"v1beta/models/{model}:generateContent")
-        {
-            Content = JsonContent.Create(body),
-        };
-        request.Headers.Add("x-goog-api-key", key);
-
         HttpResponseMessage response;
         try
         {
-            response = await _http.SendAsync(request, ct);
+            response = await SendOnceAsync();
+            // 503 = Gemini busy, 429 = too many requests on the free tier: both are usually gone a second later, so try once more
+            if ((int)response.StatusCode is 503 or 429)
+            {
+                response.Dispose();
+                await Task.Delay(1000, ct);
+                response = await SendOnceAsync();
+            }
         }
         catch (TaskCanceledException e) when (!ct.IsCancellationRequested)
         {
@@ -90,6 +91,14 @@ public class GeminiClient
             {
                 throw new AiUnavailableException("Gemini sent an answer we could not read", e);
             }
+        }
+
+        // a request message can only be sent once, so the retry builds a fresh one
+        Task<HttpResponseMessage> SendOnceAsync()
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, $"v1beta/models/{model}:generateContent") { Content = JsonContent.Create(body) };
+            request.Headers.Add("x-goog-api-key", key);
+            return _http.SendAsync(request, ct);
         }
     }
 }
