@@ -10,6 +10,8 @@ System.Globalization.CultureInfo.DefaultThreadCurrentCulture = new("en-US");
 System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = new("en-US");
 
 var builder = WebApplication.CreateBuilder(args);
+// User Secrets normally load only in Development; load them in every run so the Gemini key is found however the app is started
+builder.Configuration.AddUserSecrets<Program>(optional: true);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
