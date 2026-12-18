@@ -7,10 +7,7 @@ namespace PerfumeShop.Data;
 // Runs once at startup: if there are no users yet, it creates demo accounts and a few past orders
 // (so "popularity" sorting and the admin pages have real data to show at the defense).
 // Passwords can't go in HasData because each hash has a random salt, so this runs in code instead.
-//
-// Demo logins (local course project only):
-//   Admin:     admin@perfumeshop.local   /  Admin#2026
-//   Customers: noa.levi@gmail.com, daniel.cohen@gmail.com, maya.friedman@gmail.com  /  Perfume#2026
+
 public static class DbSeeder
 {
     public static async Task SeedAsync(ShopDbContext db, IPasswordHasher<User> hasher)
@@ -24,22 +21,20 @@ public static class DbSeeder
             return u;
         }
 
-        var admin = Make("Shira Ben-David", "admin@perfumeshop.local", Roles.Admin, "Admin#2026");
-        var noa = Make("Noa Levi", "noa.levi@gmail.com", Roles.Customer, "Perfume#2026");
-        var daniel = Make("Daniel Cohen", "daniel.cohen@gmail.com", Roles.Customer, "Perfume#2026");
-        var maya = Make("Maya Friedman", "maya.friedman@gmail.com", Roles.Customer, "Perfume#2026");
-        db.Users.AddRange(admin, noa, daniel, maya);
+        var admin = Make("Meir Iluz", "admin@perfumeshop.local", Roles.Admin, "Admin#2026");
+        var liyam = Make("li-yam Cohen", "li.yam@gmail.com", Roles.Admin, "Perfume#2026");
+        var Moshe = Make("Moshe Iluz", "Moshe.Iluz@gmail.com", Roles.Customer, "Perfume#2026");
+        var Shaked = Make("Shaked Iluz", "Shaked.Iluz@gmail.com", Roles.Customer, "Perfume#2026");
+        db.Users.AddRange(admin, liyam, Moshe, Shaked);
         await db.SaveChangesAsync();
 
-        // past orders: (customer, days ago, status, [(productId, qty)])
+        // past orders: (customer, days ago, status, [(productId, qty)]) - customers only, admins don't shop
         var history = new (User U, int Days, OrderStatus S, (int P, int Q)[] Items)[]
         {
-            (noa, 25, OrderStatus.Delivered, new[] { (10, 1), (13, 1) }),
-            (noa, 6, OrderStatus.Shipped, new[] { (22, 1) }),
-            (daniel, 20, OrderStatus.Delivered, new[] { (1, 1), (2, 1) }),
-            (daniel, 3, OrderStatus.Processing, new[] { (1, 1), (20, 1) }),
-            (maya, 15, OrderStatus.Delivered, new[] { (22, 1), (12, 2) }),
-            (maya, 1, OrderStatus.Pending, new[] { (1, 1), (9, 1) }),
+            (Moshe, 20, OrderStatus.Delivered, new[] { (1, 1), (2, 1) }),
+            (Moshe, 3, OrderStatus.Processing, new[] { (1, 1), (20, 1) }),
+            (Shaked, 15, OrderStatus.Delivered, new[] { (22, 1), (12, 2) }),
+            (Shaked, 1, OrderStatus.Pending, new[] { (1, 1), (9, 1) }),
         };
         var products = await db.Products.ToDictionaryAsync(p => p.Id);
         foreach (var h in history)
