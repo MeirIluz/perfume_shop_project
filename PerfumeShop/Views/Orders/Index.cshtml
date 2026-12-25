@@ -24,6 +24,14 @@
                 <tr><td>@i.ProductName</td><td>× @i.Quantity</td><td class="text-end">@((i.UnitPrice * i.Quantity).ToString("C"))</td></tr>
             }
         </table>
-        <div class="text-end">Total: <strong>@o.Total.ToString("C")</strong></div>
+        <div class="d-flex justify-content-end align-items-center gap-3">
+            @if (PerfumeShop.Services.OrderCancellation.CanCancel(o.Status))
+            {
+                <form asp-action="Cancel" asp-route-id="@o.Id" method="post" class="js-confirm" data-confirm="Cancel order #@o.Id? The perfumes go back on the shelf.">
+                    <button class="btn btn-sm btn-shop-outline">Cancel order</button>
+                </form>
+            }
+            <span>Total: <strong>@o.Total.ToString("C")</strong></span>
+        </div>
     </div>
 }

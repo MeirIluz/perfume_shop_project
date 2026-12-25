@@ -554,3 +554,15 @@ body:has(.atelier) .glass-nav:not(.scrolled) .navbar-brand, body:has(.atelier) .
 .advisor-form input:focus { outline: none; }
 .advisor-form button { border: 0; background: none; color: var(--text); padding: 0 1rem; }
 .advisor-form button:disabled { opacity: .4; }
+
+.status-Cancelled { background: #8a8580; }
+
+/* reviews under the perfume details */
+.reviews { max-width: 760px; margin: 3rem auto 0; padding-top: 1.5rem; border-top: 1px solid rgba(128,128,128,.25); }
+.reviews .stars { color: var(--gold); letter-spacing: 1px; }
+.review { padding: .75rem 0; border-bottom: 1px solid rgba(128,128,128,.15); }
+.review-form { margin-top: 1.25rem; }
+.review-form textarea { flex: 1 1 260px; }
+
+/* AI asks before adding to the bag */
+.advisor-confirm { display: flex; gap: .5rem; margin-top: .4rem; }

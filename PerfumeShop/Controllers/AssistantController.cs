@@ -2,7 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using PerfumeShop.Data;
+using PerfumeShop.Models;
 using PerfumeShop.Services;
 
 namespace PerfumeShop.Controllers;
@@ -57,6 +59,8 @@ public class AssistantController : Controller
             - intent "search": the customer describes what they want. Put up to 3 matching product ids in productIds, best first, ONLY products with stock > 0. If nothing fits, productIds = [] and noMatch = true.
             - intent "compare": the customer asks to compare products. Put the compared product ids in productIds and compare them using catalog facts.
             - intent "question": a question about price, stock, notes or features of specific products. Put those product ids in productIds.
+            - intent "add_to_cart": the customer asks you to put a perfume in their cart/bag. Put that ONE product id in productIds and the number of bottles in quantity (1 if not said). Only products with stock > 0. In reply, ask them to confirm with the button; never say it was already added (only the customer can add it).
+            - intent "recommend": the customer asks for suggestions "for me", based on their taste or past orders (see the line after the catalog).
             - intent "other": anything not about the shop's perfumes. Politely say you can only help with the shop's perfumes; productIds = [].
             - Prices are in US dollars; when a sale price is listed, that is the current price.
             - reply: 1 to 4 short, friendly sentences, no markdown, no lists of ids. Always write the reply in the same language as the customer's last message (e.g. Hebrew question -> Hebrew reply); keep perfume and brand names as they are.
@@ -68,6 +72,17 @@ public class AssistantController : Controller
             var price = p.IsDiscountActive(now) ? $"sale ${p.CurrentPrice(now):0.00} (regular ${p.Price:0.00})" : $"${p.Price:0.00}";
             prompt.AppendLine($"id={p.Id} | {p.Name} | {p.Brand} | category: {p.Category?.Name} | price: {price} | stock: {p.Stock} | accords: {p.Accords} | {p.Description} | {p.Specifications}");
         }
+
+        // personalized recommendations: a signed-in customer's past purchases (cancelled orders don't count)
+        var bought = new List<(int Id, string Name)>();
+        if (User.IsInRole(Roles.Customer) && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            bought = (await _db.OrderItems
+                .Where(i => i.Order!.UserId == userId && i.Order.Status != OrderStatus.Cancelled)
+                .Select(i => new { i.ProductId, i.ProductName }).Distinct().ToListAsync(ct))
+                .Select(x => (x.ProductId, x.ProductName)).ToList();
+        prompt.AppendLine(bought.Count == 0
+            ? "For intent \"recommend\": this customer has no past orders (or isn't signed in), so say you need them to sign in and order first, or ask what they like; productIds = []."
+            : $"For intent \"recommend\": this signed-in customer bought before: {string.Join(", ", bought.Select(b => b.Name))}. Use the accords of these perfumes to guess their taste, explain the link in the reply, and suggest up to 3 OTHER in-stock perfumes.");
 
         var turns = req.History.Select(h => (h.Role, h.Text)).Append(("user", req.Message.Trim()));
 
@@ -90,15 +105,22 @@ public class AssistantController : Controller
         // Trust nothing from the AI: keep only ids that are real, visible products, in the AI's order, without repeats
         var byId = catalog.ToDictionary(p => p.Id);
         var products = answer.ProductIds.Distinct().Where(byId.ContainsKey).Select(id => byId[id]);
-        if (answer.Intent == "search") products = products.Where(p => p.Stock > 0);
-        var shown = products.Take(3).ToList();
+        if (answer.Intent is "search" or "add_to_cart" or "recommend") products = products.Where(p => p.Stock > 0);
+        if (answer.Intent == "recommend") products = products.Where(p => !bought.Any(b => b.Id == p.Id));   // never what they already own
+        var shown = products.Take(answer.Intent == "add_to_cart" ? 1 : 3).ToList();
+        // the AI only proposes; the bottle is added when the customer presses the confirm button (normal POST /Cart/Add)
+        var quantity = shown.Count == 1 ? Math.Clamp(answer.Quantity, 1, Math.Min(CartService.MaxPerLine, shown[0].Stock)) : 1;
+        if (answer.Intent == "add_to_cart" && shown.Count == 0)
+            answer = answer with { Reply = "I couldn't find that perfume in stock, so there's nothing to add. Try another name, or browse the catalog." };
 
         var noMatch = answer.Intent == "search" && (answer.NoMatch || shown.Count == 0);
+        if (answer.Intent == "recommend" && bought.Count > 0 && shown.Count == 0) noMatch = true;
         return Json(new
         {
             reply = noMatch ? "Sorry, I couldn't find a suitable perfume in our shop for that. Try describing it differently, or browse the catalog." : answer.Reply,
             intent = answer.Intent,
             noMatch,
+            quantity,
             products = shown.Select(p => new
             {
                 id = p.Id,

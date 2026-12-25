@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PerfumeShop.Data;
 using PerfumeShop.Models;
@@ -33,8 +34,8 @@ public class ProductsController : Controller
             AllAccords = all.SelectMany(p => p.AccordList.Select(a => a.Name))
                 .GroupBy(n => n).OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
                 .Select(g => g.Key).Take(14).ToList(),
-            // popularity = total quantity sold (every order in the database was successfully paid)
-            Sold = await _db.OrderItems.GroupBy(i => i.ProductId)
+            // popularity = total quantity sold (every order was paid; cancelled orders don't count)
+            Sold = await _db.OrderItems.Where(i => i.Order!.Status != OrderStatus.Cancelled).GroupBy(i => i.ProductId)
                 .Select(g => new { g.Key, Qty = g.Sum(i => i.Quantity) })
                 .ToDictionaryAsync(x => x.Key, x => x.Qty),
         };
@@ -86,6 +87,12 @@ public class ProductsController : Controller
         if (product == null)
             return NotFound(); // HTTP 404: hidden, removed or wrong id
 
+        ViewBag.Reviews = await _db.Reviews.Include(r => r.User).Where(r => r.ProductId == id)
+            .OrderByDescending(r => r.CreatedAt).ToListAsync();
+        // the form shows only to a customer who bought it and hasn't reviewed it yet (ReviewsController checks again)
+        if (User.IsInRole(Roles.Customer) && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            ViewBag.CanReview = await ReviewsController.HasBoughtAsync(_db, userId, id)
+                && !await _db.Reviews.AnyAsync(r => r.ProductId == id && r.UserId == userId);
         return View(product);
     }
 }

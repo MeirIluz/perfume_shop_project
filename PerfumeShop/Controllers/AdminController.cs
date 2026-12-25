@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PerfumeShop.Data;
 using PerfumeShop.Models;
+using PerfumeShop.Services;
 
 namespace PerfumeShop.Controllers;
 
@@ -27,7 +28,7 @@ public class AdminController : Controller
         ViewBag.Customers = await _db.Users.CountAsync(u => u.Role == Roles.Customer);
         ViewBag.Orders = await _db.Orders.CountAsync();
         ViewBag.Pending = await _db.Orders.CountAsync(o => o.Status == OrderStatus.Pending);
-        ViewBag.Revenue = await _db.Orders.SumAsync(o => (decimal?)o.Total) ?? 0;
+        ViewBag.Revenue = await _db.Orders.Where(o => o.Status != OrderStatus.Cancelled).SumAsync(o => (decimal?)o.Total) ?? 0;
         return View();
     }
 
@@ -220,10 +221,26 @@ public class AdminController : Controller
         if (!ModelState.IsValid || !Enum.IsDefined(status)) return BadRequest();
         var order = await _db.Orders.FindAsync(id);
         if (order == null) return NotFound();
+        var back = Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : (IActionResult)RedirectToAction(nameof(Orders));
+        if (order.Status == status) return back;
+
+        // a cancelled order already gave its stock back, so it must stay cancelled
+        if (order.Status == OrderStatus.Cancelled)
+        {
+            TempData["Error"] = $"Order #{id} was cancelled and its stock returned, so its status can't change any more.";
+            return back;
+        }
+        if (status == OrderStatus.Cancelled)
+        {
+            var error = await OrderCancellation.CancelAsync(_db, id, null);   // also puts the stock back
+            if (error != null) TempData["Error"] = error;
+            else TempData["Message"] = $"Order #{id} was cancelled and its perfumes are back in stock.";
+            return back;
+        }
         order.Status = status;
         await _db.SaveChangesAsync();
         TempData["Message"] = $"Order #{id} is now {status}.";
-        return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : RedirectToAction(nameof(Orders));
+        return back;
     }
 
     // ---------------- Customers ----------------

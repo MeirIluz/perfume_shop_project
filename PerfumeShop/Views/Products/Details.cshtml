@@ -62,4 +62,43 @@
             <div class="mt-4"><a asp-action="Index">&larr; Back to all perfumes</a></div>
         </div>
     </div>
+
+    @{
+        var reviews = (List<PerfumeShop.Models.Review>)ViewBag.Reviews;
+        string Stars(double n) => new string('★', (int)Math.Round(n)) + new string('☆', 5 - (int)Math.Round(n));
+    }
+    <div id="reviews" class="reviews">
+        <h2 class="h5">Reviews</h2>
+        @if (reviews.Count == 0)
+        {
+            <p class="text-muted">No reviews yet.</p>
+        }
+        else
+        {
+            var avg = reviews.Average(r => r.Rating);
+            <p class="reviews-avg"><span class="stars" aria-hidden="true">@Stars(avg)</span> @avg.ToString("0.0") out of 5 · @reviews.Count review@(reviews.Count == 1 ? "" : "s")</p>
+            @foreach (var r in reviews)
+            {
+                <div class="review">
+                    <div><span class="stars" aria-label="@r.Rating out of 5">@Stars(r.Rating)</span> <strong>@r.User?.FullName.Split(' ')[0]</strong> <span class="text-muted small">· bought it · @r.CreatedAt.ToString("dd/MM/yyyy")</span></div>
+                    <p class="mb-0">@r.Text</p>
+                </div>
+            }
+        }
+
+        @if (ViewBag.CanReview == true)
+        {
+            <form asp-controller="Reviews" asp-action="Add" method="post" class="review-form">
+                <input type="hidden" name="ProductId" value="@Model.Id" />
+                <label class="form-label">You bought this one. How is it?</label>
+                <div class="d-flex gap-2 align-items-start flex-wrap">
+                    <select name="Rating" class="form-select w-auto" aria-label="Stars" required>
+                        @for (int s = 5; s >= 1; s--) { <option value="@s">@Stars(s)</option> }
+                    </select>
+                    <textarea name="Text" class="form-control" rows="2" maxlength="600" required placeholder="How does it smell, and how long does it last?"></textarea>
+                </div>
+                <button class="btn btn-shop btn-sm mt-2">Post review</button>
+            </form>
+        }
+    </div>
 </section>

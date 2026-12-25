@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PerfumeShop.Models;
 
-public enum OrderStatus { Pending, Processing, Shipped, Delivered }
+public enum OrderStatus { Pending, Processing, Shipped, Delivered, Cancelled }
 
 // An order exists only after a successful (simulated) payment.
 public class Order

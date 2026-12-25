@@ -13,6 +13,7 @@ public class ShopDbContext : DbContext
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Review> Reviews => Set<Review>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,6 +33,14 @@ public class ShopDbContext : DbContext
         modelBuilder.Entity<CartItem>().HasIndex(c => new { c.UserId, c.ProductId }).IsUnique();
         modelBuilder.Entity<CartItem>().HasOne(c => c.Product).WithMany()
             .HasForeignKey(c => c.ProductId).OnDelete(DeleteBehavior.Restrict);
+
+        // one review per customer per perfume
+        modelBuilder.Entity<Review>().HasIndex(r => new { r.UserId, r.ProductId }).IsUnique();
+        modelBuilder.Entity<Review>().HasOne(r => r.Product).WithMany()
+            .HasForeignKey(r => r.ProductId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Review>().HasOne(r => r.User).WithMany()
+            .HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Review>().ToTable(t => t.HasCheckConstraint("CK_Review_Rating", "[Rating] BETWEEN 1 AND 5"));
 
         modelBuilder.Entity<Category>().HasIndex(c => c.Name).IsUnique();
 

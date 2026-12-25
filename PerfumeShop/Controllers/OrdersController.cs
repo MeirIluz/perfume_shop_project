@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PerfumeShop.Data;
 using PerfumeShop.Models;
+using PerfumeShop.Services;
 
 namespace PerfumeShop.Controllers;
 
@@ -27,5 +28,16 @@ public class OrdersController : Controller
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
         return View(orders);
+    }
+
+    // POST /Orders/Cancel/5: the customer cancels their own order before it ships; the stock goes back
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var error = await OrderCancellation.CancelAsync(_db, id, userId);
+        if (error != null) TempData["Error"] = error;
+        else TempData["Message"] = $"Order #{id} was cancelled. You won't be charged, and the perfumes are back on the shelf.";
+        return RedirectToAction(nameof(Index));
     }
 }

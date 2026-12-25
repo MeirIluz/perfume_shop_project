@@ -15,7 +15,7 @@
                 <td>@u.Email</td>
                 <td>@u.CreatedAt.ToString("dd/MM/yyyy")</td>
                 <td>@u.Orders.Count</td>
-                <td class="text-end">@u.Orders.Sum(o => o.Total).ToString("C")</td>
+                <td class="text-end">@u.Orders.Where(o => o.Status != PerfumeShop.Models.OrderStatus.Cancelled).Sum(o => o.Total).ToString("C")</td>
                 <td><a asp-action="Customer" asp-route-id="@u.Id" class="btn btn-sm btn-shop-outline">Order history</a></td>
             </tr>
         }

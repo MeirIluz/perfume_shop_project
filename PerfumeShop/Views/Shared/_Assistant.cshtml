@@ -21,6 +21,11 @@
                 <button type="button">A fresh scent for summer under $150</button>
                 <button type="button">Compare Sauvage and Bleu de Chanel</button>
                 <button type="button">Something sweet with vanilla for evenings</button>
+                @if (User.IsInRole(PerfumeShop.Models.Roles.Customer))
+                {
+                    <button type="button">Recommend something for me based on my past orders</button>
+                }
+                <button type="button">Add Sauvage to my bag</button>
             </div>
         </div>
 

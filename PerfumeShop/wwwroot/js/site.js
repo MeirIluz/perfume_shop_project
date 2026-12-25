@@ -291,7 +291,11 @@ document.addEventListener("submit", async e => {
         const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } });
         const data = await res.json();
         if (!res.ok) { toast(data.message || "Could not add this perfume.", true); return; }
-        flyToCart(form, () => setCartCount(data.count));
+        flyToCart(form, () => {
+            setCartCount(data.count);
+            // a confirmed AI suggestion is done: swap the Yes/No buttons for a note
+            if (form.classList.contains("advisor-confirm")) form.replaceWith(Object.assign(document.createElement("small"), { textContent: "Added to your bag." }));
+        });
     } catch {
         toast("Could not reach the shop. Please try again.", true);
     } finally {
@@ -411,7 +415,13 @@ document.addEventListener("submit", e => {
         log.scrollTop = log.scrollHeight;
         return p;
     };
-    const cards = products => {
+    // add_to_cart: the AI only proposes. The customer confirms with the button, which is the normal POST /Cart/Add.
+    const confirmForm = (p, qty) => `<form action="/Cart/Add" method="post" class="js-add-form advisor-confirm">
+            <input type="hidden" name="__RequestVerificationToken" value="${esc(token)}">
+            <input type="hidden" name="productId" value="${p.id}"><input type="hidden" name="quantity" value="${qty}">
+            <button class="btn btn-shop btn-sm js-add-to-cart">Yes, add ${qty > 1 ? qty + " bottles" : "it"}</button>
+            <button type="button" class="btn btn-shop-outline btn-sm" onclick="this.form.replaceWith(Object.assign(document.createElement('small'), {textContent: 'Not added.'}))">No thanks</button></form>`;
+    const cards = (products, confirmQty = 0) => {
         if (!products.length) return;
         const wrap = document.createElement("div");
         wrap.className = "advisor-cards";
@@ -423,7 +433,7 @@ document.addEventListener("submit", e => {
                     <a href="${esc(p.url)}" class="name">${esc(p.name)}</a>
                     <div>${p.regularPrice ? `<s>${money(p.regularPrice)}</s> ` : ""}<b>${money(p.price)}</b>
                         <span class="${p.stock > 0 ? "in" : "out"}">${p.stock > 0 ? "in stock" : "out of stock"}</span></div>
-                    ${p.stock > 0 ? `<form action="/Cart/Add" method="post" class="js-add-form">
+                    ${confirmQty ? confirmForm(p, confirmQty) : p.stock > 0 ? `<form action="/Cart/Add" method="post" class="js-add-form">
                         <input type="hidden" name="__RequestVerificationToken" value="${esc(token)}">
                         <input type="hidden" name="productId" value="${p.id}">
                         <button class="btn btn-shop btn-sm js-add-to-cart">Add to Cart</button></form>` : ""}
@@ -451,7 +461,7 @@ document.addEventListener("submit", e => {
             thinking.remove();
             if (!res.ok) { say(data.error || "Something went wrong. Please try again.", "bot", " error"); return; }
             say(data.reply, "bot", data.noMatch ? " nomatch" : "");
-            cards(data.products);
+            cards(data.products, data.intent === "add_to_cart" ? data.quantity : 0);
             history.push({ role: "user", text: message }, { role: "model", text: data.reply });
             sessionStorage.setItem("advisor", JSON.stringify(history.slice(-8)));
         } catch {

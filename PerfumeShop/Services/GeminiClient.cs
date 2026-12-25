@@ -7,9 +7,10 @@ namespace PerfumeShop.Services;
 // What we ask Gemini to answer with (it must follow this JSON shape, see ResponseSchema below)
 public record AiAnswer(
     [property: JsonPropertyName("reply")] string Reply,
-    [property: JsonPropertyName("intent")] string Intent,          // search | compare | question | other
+    [property: JsonPropertyName("intent")] string Intent,          // search | compare | question | add_to_cart | recommend | other
     [property: JsonPropertyName("productIds")] List<int> ProductIds,
-    [property: JsonPropertyName("noMatch")] bool NoMatch);
+    [property: JsonPropertyName("noMatch")] bool NoMatch,
+    [property: JsonPropertyName("quantity")] int Quantity = 1);   // only for add_to_cart
 
 public class AiUnavailableException(string message, Exception? inner = null) : Exception(message, inner);
 
@@ -32,9 +33,10 @@ public class GeminiClient
         properties = new
         {
             reply = new { type = "STRING" },
-            intent = new { type = "STRING", @enum = new[] { "search", "compare", "question", "other" } },
+            intent = new { type = "STRING", @enum = new[] { "search", "compare", "question", "add_to_cart", "recommend", "other" } },
             productIds = new { type = "ARRAY", items = new { type = "INTEGER" } },
             noMatch = new { type = "BOOLEAN" },
+            quantity = new { type = "INTEGER" },
         },
         required = new[] { "reply", "intent", "productIds", "noMatch" },
     };
