@@ -21,7 +21,8 @@ public class CartController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(int productId, int quantity = 1, string? returnUrl = null)
     {
-        var error = await _cart.AddAsync(productId, quantity);
+        // "abc" or an empty quantity fails model binding; without this check it would silently count as 1
+        var error = ModelState.IsValid ? await _cart.AddAsync(productId, quantity) : "Please enter the quantity as a whole number.";
         if (WantsJson)
         {
             if (error != null) return BadRequest(new { ok = false, message = error });   // HTTP 400 + JSON
@@ -34,7 +35,8 @@ public class CartController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(int productId, int quantity)
     {
-        var error = await _cart.SetQuantityAsync(productId, quantity);
+        // an empty or invalid number would arrive as 0, and 0 removes the line, so refuse it first
+        var error = ModelState.IsValid ? await _cart.SetQuantityAsync(productId, quantity) : "Please enter the quantity as a whole number.";
         if (error != null) TempData["Error"] = error;
         return RedirectToAction(nameof(Index));
     }

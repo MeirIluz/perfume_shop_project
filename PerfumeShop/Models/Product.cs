@@ -31,7 +31,9 @@ public class Product : IValidatableObject
     [Range(0.01, 100000, ErrorMessage = "Price must be greater than 0")]
     public decimal Price { get; set; }
 
-    [Range(0, int.MaxValue, ErrorMessage = "Stock cannot be negative")]
+    public const int MaxStock = 100000;
+
+    [Range(0, MaxStock, ErrorMessage = "Stock must be between 0 and 100,000")]
     public int Stock { get; set; }
 
     // Simple text field (notes, size, concentration...) - the AI assistant reads this
@@ -40,12 +42,13 @@ public class Product : IValidatableObject
     public string Specifications { get; set; } = "";
 
     // Main accords with strength 1-100, e.g. "woody:100, vanilla:80, citrus:55"
+    [Required(ErrorMessage = "Main accords are required, e.g. woody:100, vanilla:80")]
     [StringLength(500)]
     [RegularExpression(@"^\s*([a-z ]+:\s*\d{1,3}\s*(,\s*|$))*$", ErrorMessage = "Accords must look like: woody:100, vanilla:80")]
     public string Accords { get; set; } = "";
 
     public List<(string Name, int Strength)> AccordList =>
-        Accords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        (Accords ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(a => a.Split(':', StringSplitOptions.TrimEntries))
             .Where(a => a.Length == 2 && int.TryParse(a[1], out _))
             .Select(a => (a[0], Math.Clamp(int.Parse(a[1]), 1, 100)))
@@ -83,8 +86,8 @@ public class Product : IValidatableObject
                 new[] { nameof(DiscountPrice) });
         else
         {
-            if (DiscountPrice <= 0 || DiscountPrice >= Price)
-                yield return new ValidationResult("Discount price must be above 0 and below the regular price",
+            if (DiscountPrice < 0.01m || DiscountPrice >= Price)
+                yield return new ValidationResult("Discount price must be at least $0.01 and below the regular price",
                     new[] { nameof(DiscountPrice) });
             if (DiscountEnd <= DiscountStart)
                 yield return new ValidationResult("Discount end must be after its start",

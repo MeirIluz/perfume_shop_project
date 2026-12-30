@@ -55,12 +55,19 @@ public class CheckoutController : Controller
     public async Task<IActionResult> Confirm(CheckoutViewModel vm)
     {
         // 1. Same checkout confirmed again (double-click / refresh / back+resubmit)? Show the order it already made.
-        var existing = await _db.Orders.FirstOrDefaultAsync(o => o.CheckoutId == vm.CheckoutId && o.UserId == UserId);
-        if (existing != null) return RedirectToAction(nameof(Done), new { id = existing.Id });
+        if (await ExistingOrderAsync(vm.CheckoutId) is int done) return RedirectToAction(nameof(Done), new { id = done });
 
         // 2. Recalculate everything on the server: current prices, discounts and stock. Nothing from the form is trusted.
         var error = await FillLinesAsync(vm);
-        if (error != null) ModelState.AddModelError("", error);
+        if (error != null)
+        {
+            // a double-click's first request may have just bought the last bottle or emptied the cart: show its order
+            if (await ExistingOrderAsync(vm.CheckoutId) is int first) return RedirectToAction(nameof(Done), new { id = first });
+            ModelState.AddModelError("", error);
+        }
+        // the price or the cart changed after the page was opened: show the new total and let the customer confirm again
+        else if (vm.ShownTotal != vm.Total)
+            ModelState.AddModelError("", $"Your order changed since you opened this page. The total is now {vm.Total:C}. Nothing was charged; please check it and confirm again.");
         if (!ModelState.IsValid) return View("Index", vm);
 
         // 3. Simulated payment. A declined card stops here: no order, no stock change.
@@ -84,6 +91,7 @@ public class CheckoutController : Controller
             if (changed == 0)
             {
                 await tx.RollbackAsync();
+                if (await ExistingOrderAsync(vm.CheckoutId) is int first) return RedirectToAction(nameof(Done), new { id = first });
                 ModelState.AddModelError("", $"Sorry, {line.Product.Name} just sold out or has fewer than {qty} left. Your payment was cancelled and nothing was charged.");
                 await FillLinesAsync(vm);
                 return View("Index", vm);
@@ -114,8 +122,7 @@ public class CheckoutController : Controller
             // two copies of the same confirmation arrived at the same moment: the other one already made the order
             await tx.RollbackAsync();
             _db.ChangeTracker.Clear();
-            var other = await _db.Orders.FirstOrDefaultAsync(o => o.CheckoutId == vm.CheckoutId);
-            if (other != null) return RedirectToAction(nameof(Done), new { id = other.Id });
+            if (await ExistingOrderAsync(vm.CheckoutId) is int other) return RedirectToAction(nameof(Done), new { id = other });
             throw;
         }
 
@@ -135,13 +142,18 @@ public class CheckoutController : Controller
         return View(order);
     }
 
+    // The order this checkout page already created, if any
+    private Task<int?> ExistingOrderAsync(Guid checkoutId) =>
+        _db.Orders.Where(o => o.CheckoutId == checkoutId && o.UserId == UserId).Select(o => (int?)o.Id).FirstOrDefaultAsync();
+
     // Builds the lines being bought, with current prices. Returns an error message if something can't be bought.
     private async Task<string?> FillLinesAsync(CheckoutViewModel vm)
     {
         var now = DateTime.Now;
         if (vm.BuyNow)
         {
-            var pid = HttpContext.Session.GetInt32(BuyNowKey);
+            // opening the page: the perfume comes from the session; confirming: from the form of that same page
+            var pid = vm.ProductId ??= HttpContext.Session.GetInt32(BuyNowKey);
             var p = pid == null ? null : await _db.Products.Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == pid);
             if (p == null) return "Your Buy Now choice expired. Please choose the perfume again.";
             vm.Lines = new() { new CartLine(p, 1) };

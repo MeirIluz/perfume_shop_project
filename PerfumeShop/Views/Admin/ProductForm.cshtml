@@ -10,6 +10,8 @@
 @* enctype multipart/form-data lets the form carry the photo file along with the text fields *@
 <form asp-action="@(isNew ? "CreateProduct" : "EditProduct")" asp-route-id="@(isNew ? null : Model.Id)" method="post" enctype="multipart/form-data" class="auth-card admin-form">
     <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+    @* the stock when this form was opened, so saving other fields doesn't undo sales made meanwhile *@
+    <input type="hidden" name="originalStock" value="@(ViewBag.OriginalStock ?? Model.Stock)" />
 
     <div class="row g-3">
         <div class="col-md-6">
@@ -36,7 +38,7 @@
         </div>
         <div class="col-md-4">
             <label asp-for="Stock" class="form-label"></label>
-            <input asp-for="Stock" class="form-control" type="number" min="0" />
+            <input asp-for="Stock" class="form-control" type="number" min="0" max="100000" />
             <span asp-validation-for="Stock" class="text-danger small"></span>
         </div>
         <div class="col-12">

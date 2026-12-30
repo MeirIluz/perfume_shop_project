@@ -83,11 +83,15 @@ public class GeminiClient
                 throw new AiUnavailableException($"Gemini answered HTTP {(int)response.StatusCode}");
 
             // Gemini wraps our JSON as text: candidates[0].content.parts[0].text
-            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
             try
             {
+                using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
                 var text = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
-                return JsonSerializer.Deserialize<AiAnswer>(text!) ?? throw new JsonException("empty answer");
+                var answer = JsonSerializer.Deserialize<AiAnswer>(text ?? "null");
+                // a field Gemini left out arrives as null
+                if (string.IsNullOrWhiteSpace(answer?.Reply) || answer.Intent == null || answer.ProductIds == null)
+                    throw new JsonException("incomplete answer");
+                return answer;
             }
             catch (Exception e) when (e is KeyNotFoundException or IndexOutOfRangeException or JsonException or InvalidOperationException)
             {

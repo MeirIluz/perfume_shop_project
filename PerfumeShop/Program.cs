@@ -60,10 +60,12 @@ builder.Services.AddHttpClient<GeminiClient>(c =>
 
 var app = builder.Build();
 
-// demo accounts + past orders, only the first time (see Data/DbSeeder.cs)
+// On a new PC this creates the database, its tables and the catalog (same as Update-Database); when it is up to date it does nothing.
+// Then: demo accounts + past orders, only the first time (see Data/DbSeeder.cs)
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+    await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
 }
 

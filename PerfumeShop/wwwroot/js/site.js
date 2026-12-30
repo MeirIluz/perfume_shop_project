@@ -462,7 +462,7 @@ document.addEventListener("submit", e => {
             if (!res.ok) { say(data.error || "Something went wrong. Please try again.", "bot", " error"); return; }
             say(data.reply, "bot", data.noMatch ? " nomatch" : "");
             cards(data.products, data.intent === "add_to_cart" ? data.quantity : 0);
-            history.push({ role: "user", text: message }, { role: "model", text: data.reply });
+            history.push({ role: "user", text: message }, { role: "model", text: data.reply.slice(0, 1500) });   // the server accepts up to 1500 characters per turn
             sessionStorage.setItem("advisor", JSON.stringify(history.slice(-8)));
         } catch {
             thinking.remove();

@@ -52,6 +52,7 @@ public class AdminController : Controller
         [Bind("Name,Brand,Description,ImageUrl,CategoryId,Price,Stock,Specifications,Accords,ColorHex,IsHidden,DiscountPrice,DiscountStart,DiscountEnd")] Product product,
         IFormFile? photo)
     {
+        await CheckCategoryAsync(product);
         await SavePhotoAsync(product, photo);
         if (!ModelState.IsValid) { await LoadCategoriesAsync(); return View("ProductForm", product); }
 
@@ -73,14 +74,19 @@ public class AdminController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> EditProduct(int id,
         [Bind("Name,Brand,Description,ImageUrl,CategoryId,Price,Stock,Specifications,Accords,ColorHex,IsHidden,DiscountPrice,DiscountStart,DiscountEnd")] Product form,
-        IFormFile? photo)
+        IFormFile? photo, int? originalStock)
     {
         var product = await _db.Products.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
         if (product == null) return NotFound();
 
         form.Id = id;
+        await CheckCategoryAsync(form);
         await SavePhotoAsync(form, photo);
-        if (!ModelState.IsValid) { await LoadCategoriesAsync(); return View("ProductForm", form); }
+        if (!ModelState.IsValid) { ViewBag.OriginalStock = originalStock; await LoadCategoriesAsync(); return View("ProductForm", form); }
+
+        // originalStock = the stock when the form was opened. If the admin didn't change it, keep the stock the
+        // database has now: customers may have bought some while the form was open, and saving must not undo that.
+        if (form.Stock == originalStock) form.Stock = product.Stock;
 
         // copy the allowed fields onto the tracked entity; EF writes only what changed
         _db.Entry(product).CurrentValues.SetValues(form);
@@ -99,9 +105,9 @@ public class AdminController : Controller
             TempData["Error"] = "Restock amount must be between 1 and 10,000.";
             return RedirectToAction(nameof(Products));
         }
-        var changed = await _db.Products.Where(p => p.Id == id && !p.IsDeleted)
+        var changed = await _db.Products.Where(p => p.Id == id && !p.IsDeleted && p.Stock + amount <= Product.MaxStock)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock + amount));
-        TempData[changed == 1 ? "Message" : "Error"] = changed == 1 ? $"Added {amount} units to stock." : "Product not found.";
+        TempData[changed == 1 ? "Message" : "Error"] = changed == 1 ? $"Added {amount} units to stock." : "Product not found, or its stock would pass 100,000 units.";
         return RedirectToAction(nameof(Products));
     }
 
@@ -127,6 +133,13 @@ public class AdminController : Controller
         await _db.SaveChangesAsync();
         TempData["Message"] = $"{product.Name} was removed. Past orders that include it are kept.";
         return RedirectToAction(nameof(Products));
+    }
+
+    // the list on the page has only real categories, but a crafted request can send any id
+    private async Task CheckCategoryAsync(Product product)
+    {
+        if (product.CategoryId > 0 && !await _db.Categories.AnyAsync(c => c.Id == product.CategoryId))
+            ModelState.AddModelError(nameof(Product.CategoryId), "This category doesn't exist. Please choose another one.");
     }
 
     private async Task LoadCategoriesAsync() =>
@@ -224,12 +237,6 @@ public class AdminController : Controller
         var back = Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : (IActionResult)RedirectToAction(nameof(Orders));
         if (order.Status == status) return back;
 
-        // a cancelled order already gave its stock back, so it must stay cancelled
-        if (order.Status == OrderStatus.Cancelled)
-        {
-            TempData["Error"] = $"Order #{id} was cancelled and its stock returned, so its status can't change any more.";
-            return back;
-        }
         if (status == OrderStatus.Cancelled)
         {
             var error = await OrderCancellation.CancelAsync(_db, id, null);   // also puts the stock back
@@ -237,9 +244,12 @@ public class AdminController : Controller
             else TempData["Message"] = $"Order #{id} was cancelled and its perfumes are back in stock.";
             return back;
         }
-        order.Status = status;
-        await _db.SaveChangesAsync();
-        TempData["Message"] = $"Order #{id} is now {status}.";
+        // A cancelled order already gave its stock back, so it must stay cancelled. The check and the change are one
+        // SQL command, so a customer who cancels at the same moment can't be overwritten.
+        var changed = await _db.Orders.Where(o => o.Id == id && o.Status != OrderStatus.Cancelled)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, status));
+        if (changed == 0) TempData["Error"] = $"Order #{id} was cancelled and its stock returned, so its status can't change any more.";
+        else TempData["Message"] = $"Order #{id} is now {status}.";
         return back;
     }
 

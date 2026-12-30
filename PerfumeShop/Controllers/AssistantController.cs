@@ -115,6 +115,7 @@ public class AssistantController : Controller
 
         var noMatch = answer.Intent == "search" && (answer.NoMatch || shown.Count == 0);
         if (answer.Intent == "recommend" && bought.Count > 0 && shown.Count == 0) noMatch = true;
+        if (noMatch) shown.Clear();   // "no suitable perfume" must not come with product cards
         return Json(new
         {
             reply = noMatch ? "Sorry, I couldn't find a suitable perfume in our shop for that. Try describing it differently, or browse the catalog." : answer.Reply,

@@ -34,6 +34,8 @@
             @* the checkout id makes this exact payment form usable once; BuyNow says what is being bought *@
             <input type="hidden" asp-for="CheckoutId" />
             <input type="hidden" asp-for="BuyNow" />
+            <input type="hidden" asp-for="ProductId" />
+            <input type="hidden" name="ShownTotal" value="@Model.Total" />
 
             <h2 class="h5">Payment (simulated)</h2>
             <p class="small text-muted">

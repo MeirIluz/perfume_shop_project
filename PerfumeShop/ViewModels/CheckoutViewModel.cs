@@ -14,6 +14,12 @@ public class CheckoutViewModel : IValidatableObject
     // true = buying a single perfume with "Buy Now" (the cart is left untouched)
     public bool BuyNow { get; set; }
 
+    // the perfume of this Buy Now page. Kept in the form, so two Buy Now tabs can't mix up their perfumes
+    public int? ProductId { get; set; }
+
+    // the total the customer saw. Never used for charging, only compared with the total the server calculates
+    public decimal? ShownTotal { get; set; }
+
     [Required(ErrorMessage = "Please enter the name on the card."), StringLength(60)]
     [Display(Name = "Name on card")]
     public string CardholderName { get; set; } = "";
@@ -37,7 +43,7 @@ public class CheckoutViewModel : IValidatableObject
     public List<CartLine> Lines { get; set; } = new();
     public decimal Total { get; set; }
 
-    public string Digits => new(CardNumber.Where(char.IsDigit).ToArray());
+    public string Digits => new((CardNumber ?? "").Where(char.IsDigit).ToArray());
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {

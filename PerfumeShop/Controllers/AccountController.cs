@@ -33,8 +33,11 @@ public class AccountController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel vm)
     {
+        // an empty box arrives as null, so check the form before touching the values
+        if (!ModelState.IsValid) { await PickMuseAsync(); return View(vm); }
+
         var email = vm.Email.Trim().ToLowerInvariant();
-        if (ModelState.IsValid && await _db.Users.AnyAsync(u => u.Email == email))
+        if (await _db.Users.AnyAsync(u => u.Email == email))
             ModelState.AddModelError(nameof(vm.Email), "An account with this email already exists. Try logging in.");
         if (!ModelState.IsValid) { await PickMuseAsync(); return View(vm); }
 
@@ -42,7 +45,14 @@ public class AccountController : Controller
         var user = new User { FullName = vm.FullName.Trim(), Email = email, Role = Roles.Customer };
         user.PasswordHash = _hasher.HashPassword(user, vm.Password);
         _db.Users.Add(user);
-        await _db.SaveChangesAsync();
+        try { await _db.SaveChangesAsync(); }
+        catch (DbUpdateException)
+        {
+            // the form was sent twice at the same moment: the unique Email index refused the second account
+            ModelState.AddModelError(nameof(vm.Email), "An account with this email already exists. Try logging in.");
+            await PickMuseAsync();
+            return View(vm);
+        }
 
         await SignInAsync(user, false);
         TempData["Message"] = $"Welcome, {user.FullName}! Your account is ready.";
