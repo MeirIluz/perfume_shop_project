@@ -75,7 +75,8 @@ public class CartService
 
     public async Task<string?> SetQuantityAsync(int productId, int quantity)
     {
-        if (quantity <= 0) { await RemoveAsync(productId); return null; }
+        if (quantity < 0) return "The quantity can't be negative.";
+        if (quantity == 0) { await RemoveAsync(productId); return null; }
         if (quantity > MaxPerLine) return $"You can buy at most {MaxPerLine} of the same perfume.";
         var product = await _db.Products.FirstOrDefaultAsync(p => p.Id == productId);
         if (product == null || product.IsHidden || product.IsDeleted) return "This perfume is no longer available. Please remove it.";
@@ -110,7 +111,14 @@ public class CartService
             var line = await _db.CartItems.FirstOrDefaultAsync(c => c.UserId == uid && c.ProductId == productId);
             if (line == null) _db.CartItems.Add(new CartItem { UserId = uid, ProductId = productId, Quantity = quantity });
             else line.Quantity = quantity;
-            await _db.SaveChangesAsync();
+            try { await _db.SaveChangesAsync(); }
+            catch (DbUpdateException) when (line == null)
+            {
+                // two tabs added the same perfume at the same moment: the line exists now, so update it instead
+                _db.ChangeTracker.Clear();
+                await _db.CartItems.Where(c => c.UserId == uid && c.ProductId == productId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(c => c.Quantity, quantity));
+            }
         }
         else
         {
@@ -134,7 +142,8 @@ public class CartService
             if (line == null) _db.CartItems.Add(new CartItem { UserId = userId, ProductId = pid, Quantity = total });
             else line.Quantity = total;
         }
-        await _db.SaveChangesAsync();
+        try { await _db.SaveChangesAsync(); }
+        catch (DbUpdateException) { _db.ChangeTracker.Clear(); }   // the login was sent twice: the other request already moved the cart
         Ctx.Session.Remove(SessionKey);
     }
 }

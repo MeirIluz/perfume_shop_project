@@ -13,6 +13,11 @@
     <title>@ViewData["Title"] - PerfumeShop</title>
     <script>
         document.documentElement.classList.add("js");
+        // A double click counts as one click. It is here and not in site.js because the second click
+        // can land on the next page before site.js has loaded. detail = 2 on the second click.
+        document.addEventListener("click", e => {
+            if (e.detail > 1 && e.target.closest("a, form[method=post] button")) e.preventDefault();
+        }, true);
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

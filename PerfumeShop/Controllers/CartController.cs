@@ -33,11 +33,13 @@ public class CartController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(int productId, int quantity)
+    public async Task<IActionResult> Update(int productId, int quantity, string? returnUrl = null)
     {
         // an empty or invalid number would arrive as 0, and 0 removes the line, so refuse it first
         var error = ModelState.IsValid ? await _cart.SetQuantityAsync(productId, quantity) : "Please enter the quantity as a whole number.";
         if (error != null) TempData["Error"] = error;
+        else if (quantity == 0) TempData["Message"] = "Removed from your cart.";
+        else if (Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl!);   // "Go to checkout" was clicked right after typing
         return RedirectToAction(nameof(Index));
     }
 

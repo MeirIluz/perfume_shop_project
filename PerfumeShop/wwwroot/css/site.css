@@ -566,3 +566,6 @@ body:has(.atelier) .glass-nav:not(.scrolled) .navbar-brand, body:has(.atelier) .
 
 /* AI asks before adding to the bag */
 .advisor-confirm { display: flex; gap: .5rem; margin-top: .4rem; }
+
+/* phones: the wide color bands must not make the page scroll sideways */
+html, body { overflow-x: clip; }

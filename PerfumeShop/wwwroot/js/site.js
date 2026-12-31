@@ -276,6 +276,25 @@ if (heroCanvas) {
     }
 }
 // =====================================================================
+// A form that was already sent can't be sent again while the page waits for the answer.
+// (Together with the double-click rule in _Layout.cshtml: "Add product" or "+ Add" stock could run twice.)
+// =====================================================================
+document.addEventListener("submit", e => {
+    if (e.defaultPrevented || e.target.method !== "post" || e.target.matches(".js-add-form")) return;
+    if (e.target.dataset.sent) e.preventDefault();
+    e.target.dataset.sent = "1";
+});
+addEventListener("pageshow", () => document.querySelectorAll("form[data-sent]").forEach(f => delete f.dataset.sent));
+
+// The server answers fetch() with JSON. Anything else is an error page, usually because someone signed in or out
+// in another tab, so this page's security token is old.
+async function readJson(res) {
+    if ((res.headers.get("content-type") || "").includes("json")) return res.json();
+    const text = "This page is out of date. Please reload it and try again.";
+    return { message: text, error: text };
+}
+
+// =====================================================================
 // Add to Cart. The form is sent with fetch() as a POST, asking for a JSON answer:
 //   200 {"ok":true,"count":3}            -> a small copy of the bottle flies into the cart icon, the badge updates
 //   400 {"ok":false,"message":"..."}     -> the server's reason is shown (out of stock, too many, admin...)
@@ -289,7 +308,7 @@ document.addEventListener("submit", async e => {
     btn.disabled = true;                              // no double-click double-adds
     try {
         const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } });
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) { toast(data.message || "Could not add this perfume.", true); return; }
         flyToCart(form, () => {
             setCartCount(data.count);
@@ -347,8 +366,17 @@ function flyToCart(from, done) {
 }
 
 // Cart page: changing a quantity saves it right away (the form posts, the server checks stock)
+// If "Go to checkout" is clicked right after typing, the quantity is saved first and then checkout opens.
+let savingQty = null;
 document.addEventListener("change", e => {
-    if (e.target.matches(".qty-input")) e.target.form.submit();
+    if (e.target.matches(".qty-input")) { savingQty = e.target.form; savingQty.submit(); }
+});
+document.addEventListener("click", e => {
+    const link = e.target.closest(".js-checkout");
+    if (!link || !savingQty) return;
+    e.preventDefault();
+    savingQty.append(Object.assign(document.createElement("input"), { type: "hidden", name: "returnUrl", value: link.getAttribute("href") }));
+    savingQty.submit();
 });
 
 // =====================================================================
@@ -394,7 +422,8 @@ document.addEventListener("submit", e => {
     const input = form.querySelector("input[name=message]");
     const token = form.querySelector("input[name=__RequestVerificationToken]").value;
     const key = "advisor:" + box.dataset.user;   // one chat per user (and one for guests), kept while the tab is open
-    const history = JSON.parse(sessionStorage.getItem(key) || "[]");
+    let history = [];
+    try { history = JSON.parse(sessionStorage.getItem(key)) || []; } catch { }   // unreadable saved chat: start a new one
 
     const open = show => {
         panel.hidden = !show;
@@ -447,7 +476,10 @@ document.addEventListener("submit", e => {
     // replay this tab's earlier conversation
     history.forEach(h => say(h.text, h.role === "user" ? "me" : "bot"));
 
+    let waiting = false;   // one question at a time, so the answers can't arrive in the wrong order
     async function ask(message) {
+        if (waiting) return;
+        waiting = true;
         say(message, "me");
         input.value = "";
         form.querySelector("button").disabled = true;
@@ -459,7 +491,7 @@ document.addEventListener("submit", e => {
                 // the names of the perfumes shown go with each answer, so the AI knows what "the last one" was
                 body: JSON.stringify({ message, history: history.slice(-6).map(h => ({ role: h.role, text: (h.text + (h.shown ? "\n[Perfumes shown: " + h.shown + "]" : "")).slice(0, 1500) })) }),
             });
-            const data = await res.json();
+            const data = await readJson(res);
             thinking.remove();
             if (!res.ok) { say(data.error || "Something went wrong. Please try again.", "bot", " error"); return; }
             say(data.reply, "bot", data.noMatch ? " nomatch" : "");
@@ -470,6 +502,7 @@ document.addEventListener("submit", e => {
             thinking.remove();
             say("I can't reach the shop right now. Please check your connection and try again.", "bot", " error");
         } finally {
+            waiting = false;
             form.querySelector("button").disabled = false;
             input.focus();
         }

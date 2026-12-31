@@ -50,12 +50,20 @@ public class CheckoutController : Controller
         return View(vm);
     }
 
+    // GET /Checkout/Confirm: someone pressed Enter in the address bar after a declined card, or logged in again
+    // in the middle of paying. There is nothing to confirm in a GET, so open a fresh checkout page.
+    [HttpGet, Authorize(Roles = Roles.Customer)]
+    public IActionResult Confirm(bool buyNow = false) => RedirectToAction(nameof(Index), new { buyNow });
+
     // POST /Checkout/Confirm: the "Confirm Payment" button
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roles.Customer)]
     public async Task<IActionResult> Confirm(CheckoutViewModel vm)
     {
         // 1. Same checkout confirmed again (double-click / refresh / back+resubmit)? Show the order it already made.
         if (await ExistingOrderAsync(vm.CheckoutId) is int done) return RedirectToAction(nameof(Done), new { id = done });
+
+        // a missing or edited checkout id can't protect against paying twice: give the page a new one and ask again
+        if (vm.CheckoutId == Guid.Empty) RenewCheckoutId(vm);
 
         // 2. Recalculate everything on the server: current prices, discounts and stock. Nothing from the form is trusted.
         var error = await FillLinesAsync(vm);
@@ -123,7 +131,10 @@ public class CheckoutController : Controller
             await tx.RollbackAsync();
             _db.ChangeTracker.Clear();
             if (await ExistingOrderAsync(vm.CheckoutId) is int other) return RedirectToAction(nameof(Done), new { id = other });
-            throw;
+            // the id belongs to another customer's order (only possible if the form was edited)
+            if (!await _db.Orders.AnyAsync(o => o.CheckoutId == vm.CheckoutId)) throw;
+            RenewCheckoutId(vm);
+            return View("Index", vm);
         }
 
         if (vm.BuyNow) HttpContext.Session.Remove(BuyNowKey);
@@ -140,6 +151,13 @@ public class CheckoutController : Controller
         var order = await _db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == id && o.UserId == UserId);
         if (order == null) return NotFound();
         return View(order);
+    }
+
+    private void RenewCheckoutId(CheckoutViewModel vm)
+    {
+        vm.CheckoutId = Guid.NewGuid();
+        ModelState.Remove(nameof(vm.CheckoutId));   // otherwise the page would show the old value again
+        ModelState.AddModelError("", "This checkout page was out of date, so it was renewed. Nothing was charged; please confirm again.");
     }
 
     // The order this checkout page already created, if any

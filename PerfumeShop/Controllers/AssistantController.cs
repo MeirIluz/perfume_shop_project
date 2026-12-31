@@ -84,7 +84,7 @@ public class AssistantController : Controller
             ? "For intent \"recommend\": this customer has no past orders (or isn't signed in), so say you need them to sign in and order first, or ask what they like; productIds = []."
             : $"For intent \"recommend\": this signed-in customer bought before: {string.Join(", ", bought.Select(b => b.Name))}. Use the accords of these perfumes to guess their taste, explain the link in the reply, and suggest up to 3 OTHER in-stock perfumes.");
 
-        var turns = req.History.Select(h => (h.Role, h.Text)).Append(("user", req.Message.Trim()));
+        var turns = req.History.Where(h => h != null).Select(h => (h.Role, h.Text)).Append(("user", req.Message.Trim()));
 
         AiAnswer answer;
         try
