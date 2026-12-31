@@ -1,6 +1,6 @@
 @* The AI perfume advisor: a small panel in the corner of every page.
    site.js sends the question as JSON to POST /Assistant/Ask and draws the answer and product cards. *@
-<div id="advisor" class="advisor" data-open="false">
+<div id="advisor" class="advisor" data-open="false" data-user="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "guest")">
     <button type="button" class="advisor-toggle" aria-expanded="false" aria-controls="advisor-panel">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v3h-4z"/><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3Z"/><path d="M7 13h10"/></svg>
         <span>Ask the perfumer</span>

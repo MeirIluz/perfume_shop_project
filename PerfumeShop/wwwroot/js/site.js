@@ -393,7 +393,8 @@ document.addEventListener("submit", e => {
     const log = box.querySelector(".advisor-log"), form = box.querySelector(".advisor-form");
     const input = form.querySelector("input[name=message]");
     const token = form.querySelector("input[name=__RequestVerificationToken]").value;
-    const history = JSON.parse(sessionStorage.getItem("advisor") || "[]");   // kept while the tab is open
+    const key = "advisor:" + box.dataset.user;   // one chat per user (and one for guests), kept while the tab is open
+    const history = JSON.parse(sessionStorage.getItem(key) || "[]");
 
     const open = show => {
         panel.hidden = !show;
@@ -455,15 +456,16 @@ document.addEventListener("submit", e => {
             const res = await fetch("/Assistant/Ask", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
-                body: JSON.stringify({ message, history: history.slice(-6) }),
+                // the names of the perfumes shown go with each answer, so the AI knows what "the last one" was
+                body: JSON.stringify({ message, history: history.slice(-6).map(h => ({ role: h.role, text: (h.text + (h.shown ? "\n[Perfumes shown: " + h.shown + "]" : "")).slice(0, 1500) })) }),
             });
             const data = await res.json();
             thinking.remove();
             if (!res.ok) { say(data.error || "Something went wrong. Please try again.", "bot", " error"); return; }
             say(data.reply, "bot", data.noMatch ? " nomatch" : "");
             cards(data.products, data.intent === "add_to_cart" ? data.quantity : 0);
-            history.push({ role: "user", text: message }, { role: "model", text: data.reply.slice(0, 1500) });   // the server accepts up to 1500 characters per turn
-            sessionStorage.setItem("advisor", JSON.stringify(history.slice(-8)));
+            history.push({ role: "user", text: message }, { role: "model", text: data.reply, shown: data.products.map(p => p.brand + " " + p.name).join(", ") });
+            sessionStorage.setItem(key, JSON.stringify(history.slice(-8)));
         } catch {
             thinking.remove();
             say("I can't reach the shop right now. Please check your connection and try again.", "bot", " error");
